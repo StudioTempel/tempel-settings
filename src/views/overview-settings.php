@@ -66,6 +66,7 @@ final class Overview_Settings extends Page
                     </aside>
                 </div>
 
+                <?php $this->site_scan(); ?>
                 <?php $this->page_scan(); ?>
 
                 <header class="tempel-content-home__section-heading"><div><span class="tempel-content-home__number"><?php esc_html_e('Basis', 'tempel-settings'); ?></span><h2><?php esc_html_e('Templeton instellen en gebruiken', 'tempel-settings'); ?></h2></div></header>
@@ -108,6 +109,26 @@ final class Overview_Settings extends Page
                 <div id="tempel-optimization-progress" class="tempel-ui-progress" hidden><div class="tempel-ui-progress__header"><strong id="tempel-optimization-phase"><?php esc_html_e('Scan voorbereiden', 'tempel-settings'); ?></strong><span id="tempel-optimization-percent">5%</span></div><progress max="100" value="5"></progress><p><?php esc_html_e('De pagina, ACF-velden, SEO-data en het bedrijfs-DNA worden gecontroleerd.', 'tempel-settings'); ?></p></div>
             </section>
             <section id="tempel-optimization-result" class="tempel-optimization-result" hidden><header class="tempel-optimization-result__header"><div><h2 id="tempel-optimization-title"><?php esc_html_e('Verbeterplan', 'tempel-settings'); ?></h2><p id="tempel-optimization-verdict"></p></div><a id="tempel-optimization-edit" class="button button-secondary" href="#" hidden><?php esc_html_e('Pagina bewerken', 'tempel-settings'); ?></a></header><div class="tempel-optimization-grid"><article class="tempel-ui-card"><h3><?php esc_html_e('Sterke punten', 'tempel-settings'); ?></h3><ul id="tempel-optimization-strengths"></ul></article><article class="tempel-ui-card"><h3><?php esc_html_e('Belangrijkste knelpunten', 'tempel-settings'); ?></h3><div id="tempel-optimization-issues" class="tempel-optimization-list"></div></article></div><article class="tempel-ui-card"><h3><?php esc_html_e('Concrete verbeteringen', 'tempel-settings'); ?></h3><div id="tempel-optimization-recommendations" class="tempel-optimization-list"></div></article><article class="tempel-ui-card"><h3><?php esc_html_e('Voorstellen per onderdeel', 'tempel-settings'); ?></h3><div id="tempel-optimization-rewrites" class="tempel-optimization-list"></div></article><article class="tempel-ui-card tempel-optimization-seo"><h3><?php esc_html_e('SEO-voorstel', 'tempel-settings'); ?></h3><dl id="tempel-optimization-seo"></dl></article></section>
+        </section>
+        <?php
+    }
+
+    private function site_scan(): void
+    {
+        ?>
+        <section class="tempel-site-audit" id="tempel-site-audit">
+            <header class="tempel-content-home__section-heading"><div><span class="tempel-content-home__number"><?php esc_html_e('Websitebreed', 'tempel-settings'); ?></span><h2><?php esc_html_e('Scan de hele website', 'tempel-settings'); ?></h2><p><?php esc_html_e('Controleer begrensd inhoud, SEO, afbeeldingen, links, fouten, snelheid en veiligheid. De lokale scan gebruikt geen AI-tokens en wijzigt niets.', 'tempel-settings'); ?></p></div></header>
+            <section class="tempel-ui-card tempel-site-audit-start">
+                <div><strong><?php esc_html_e('Maximaal 100 recente onderdelen en 15 interne links', 'tempel-settings'); ?></strong><p><?php esc_html_e('Zo blijft de scan voorspelbaar en licht. Voor consolefouten en echte Core Web Vitals is later een browsercrawler via de Hub nodig.', 'tempel-settings'); ?></p></div>
+                <button type="button" class="button button-primary" id="tempel-site-audit-start"><?php esc_html_e('Website scannen', 'tempel-settings'); ?></button>
+                <p id="tempel-site-audit-message" class="tempel-ui-field__help" aria-live="polite"></p>
+                <div id="tempel-site-audit-progress" class="tempel-ui-progress" hidden><div class="tempel-ui-progress__header"><strong id="tempel-site-audit-phase"><?php esc_html_e('Scan voorbereiden', 'tempel-settings'); ?></strong><span id="tempel-site-audit-percent">5%</span></div><progress max="100" value="5"></progress></div>
+            </section>
+            <section id="tempel-site-audit-result" class="tempel-site-audit-result" hidden>
+                <header><div class="tempel-site-audit-score"><strong id="tempel-site-audit-score">0</strong><span>/ 100</span></div><div><h2><?php esc_html_e('Resultaat sitescan', 'tempel-settings'); ?></h2><p id="tempel-site-audit-summary"></p></div></header>
+                <div id="tempel-site-audit-findings" class="tempel-site-audit-findings"></div>
+                <p id="tempel-site-audit-console-note" class="tempel-ui-field__help"></p>
+            </section>
         </section>
         <?php
     }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 4.11.0
+- Voegt een begrensde websitebrede scan toe voor inhoud, SEO, afbeeldingen, links, fouten, snelheid en veiligheid zonder AI-tokenverbruik.
+
 ## 4.10.1
 - Houdt het Templeton-overzicht gericht op content, vindbaarheid en bedrijfs-DNA; operationele beveiligings- en back-upmeldingen blijven onder Status & logboek.
 - Hernoemt Contentinventaris in de gebruikersinterface naar Inhoud website.

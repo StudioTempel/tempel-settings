@@ -888,6 +888,14 @@ if (!class_exists('Admin')) {
                         'nonce' => wp_create_nonce('wp_rest'),
                     ));
                 }
+                if ($current_page === 'tempel-settings') {
+                    wp_enqueue_script('tempel-site-audit', TEMPEL_SETTINGS_ASSET_URL . 'js/site-audit.js', array('wp-api-fetch'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/site-audit.js'), true);
+                    wp_localize_script('tempel-site-audit', 'tempelSiteAudit', array(
+                        'startPath' => '/tempel/v1/site-audit/start',
+                        'statusPath' => '/tempel/v1/site-audit/status/',
+                        'nonce' => wp_create_nonce('wp_rest'),
+                    ));
+                }
                 // Use the release version so browsers cannot keep an older settings script
                 // after a plugin update whose source file timestamp stayed unchanged.
                 wp_enqueue_script('tmpl-settings-page', TEMPEL_SETTINGS_ASSET_URL . 'js/settings.js', array('jquery'), TEMPEL_SETTINGS_VERSION, true);

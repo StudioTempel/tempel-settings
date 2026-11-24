@@ -4,7 +4,7 @@ Tags: tempel, admin, widgets, gravity forms, performance
 Requires at least: 6.0
 Requires PHP: 8.0
 Tested up to: 7.1
-Stable tag: 4.10.1
+Stable tag: 4.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,9 @@ Tempel combineert een bedrijfsgebonden AI-schrijfassistent met beheer, beveiligi
 3. Configureer de gewenste onderdelen via `Tempel`.
 
 == Changelog ==
+
+= 4.11.0 =
+* Voegt een begrensde websitebrede scan toe voor inhoud, SEO, afbeeldingen, links, fouten, snelheid en veiligheid zonder AI-tokenverbruik.
 
 = 4.10.1 =
 * Houdt het Templeton-overzicht gericht op content, vindbaarheid en bedrijfs-DNA; operationele beveiligings- en back-upmeldingen blijven onder Status & logboek.
