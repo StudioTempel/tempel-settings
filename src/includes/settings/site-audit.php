@@ -11,6 +11,10 @@ final class Site_Audit
 {
     private const START_ROUTE = '/site-audit/start';
     private const STATUS_ROUTE = '/site-audit/status/(?P<job_id>[a-f0-9]{32})';
+    private const LATEST_ROUTE = '/site-audit/latest';
+    private const FINDING_ROUTE = '/site-audit/finding';
+    private const RESULT_OPTION = 'tempel_site_audit_last_result';
+    private const STATE_OPTION = 'tempel_site_audit_finding_states';
     private const JOB_HOOK = 'tempel_process_site_audit';
     private const JOB_TTL = 6 * HOUR_IN_SECONDS;
     private const MAX_POSTS = 100;
@@ -33,6 +37,16 @@ final class Site_Audit
             'methods' => 'GET',
             'callback' => array($this, 'status'),
             'permission_callback' => array($this, 'can_read'),
+        ));
+        register_rest_route('tempel/v1', self::LATEST_ROUTE, array(
+            'methods' => 'GET',
+            'callback' => array($this, 'latest'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_pages'),
+        ));
+        register_rest_route('tempel/v1', self::FINDING_ROUTE, array(
+            'methods' => 'POST',
+            'callback' => array($this, 'update_finding_state'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_pages'),
         ));
     }
 
@@ -57,6 +71,41 @@ final class Site_Audit
         return is_array($job) ? new WP_REST_Response($job) : new WP_Error('tempel_site_audit_missing', __('Deze scan bestaat niet meer.', 'tempel-settings'), array('status' => 404));
     }
 
+    public function latest(): WP_REST_Response
+    {
+        $stored = get_option(self::RESULT_OPTION, array());
+        if (is_array($stored) && isset($stored['result']['findings']) && is_array($stored['result']['findings'])) {
+            $stored['result']['findings'] = $this->hydrate_finding_states($stored['result']['findings'], false);
+            update_option(self::RESULT_OPTION, $stored, false);
+        }
+        return new WP_REST_Response(is_array($stored) ? $stored : array());
+    }
+
+    public function update_finding_state(WP_REST_Request $request)
+    {
+        $finding_id = sanitize_key((string) $request->get_param('finding_id'));
+        $state = sanitize_key((string) $request->get_param('state'));
+        if ($finding_id === '' || !in_array($state, array('open', 'resolved', 'ignored'), true)) {
+            return new WP_Error('tempel_site_audit_state', __('Deze actiestatus is ongeldig.', 'tempel-settings'), array('status' => 400));
+        }
+
+        $states = get_option(self::STATE_OPTION, array());
+        if (!is_array($states)) $states = array();
+        $states[$finding_id] = array('state' => $state, 'updated_at' => time(), 'user_id' => get_current_user_id());
+        update_option(self::STATE_OPTION, $states, false);
+
+        $stored = get_option(self::RESULT_OPTION, array());
+        if (is_array($stored) && isset($stored['result']['findings']) && is_array($stored['result']['findings'])) {
+            foreach ($stored['result']['findings'] as &$finding) {
+                if (($finding['id'] ?? '') === $finding_id) $finding['state'] = $state;
+            }
+            unset($finding);
+            update_option(self::RESULT_OPTION, $stored, false);
+        }
+
+        return new WP_REST_Response(array('finding_id' => $finding_id, 'state' => $state));
+    }
+
     public function process(string $job_id): void
     {
         $job = get_transient($this->key($job_id));
@@ -66,7 +115,7 @@ final class Site_Audit
         try {
             $result = $this->scan($job_id);
             $this->update($job_id, array('status' => 'complete', 'phase' => __('Sitescan afgerond', 'tempel-settings'), 'progress' => 100, 'result' => $result, 'finished_at' => time()));
-            update_option('tempel_site_audit_last_result', array('finished_at' => time(), 'result' => $result), false);
+            update_option(self::RESULT_OPTION, array('finished_at' => time(), 'result' => $result), false);
         } catch (\Throwable $error) {
             $this->update($job_id, array('status' => 'failed', 'phase' => __('Sitescan mislukt', 'tempel-settings'), 'progress' => 100, 'error' => $error->getMessage()));
         }
@@ -131,6 +180,7 @@ final class Site_Audit
 
         $weights = array('high' => 3, 'medium' => 2, 'low' => 1);
         usort($findings, static fn(array $a, array $b): int => ($weights[$b['priority']] ?? 0) <=> ($weights[$a['priority']] ?? 0));
+        $findings = $this->hydrate_finding_states($findings, true);
         $posts_total = max(1, count($ids));
         $links_total = max(1, min(count($links), self::MAX_LINK_CHECKS));
         $site_penalty = min(25, array_sum(array_map(static fn(array $item): int => $weights[$item['priority']] ?? 1, $findings)));
@@ -224,6 +274,31 @@ final class Site_Audit
     private function site_finding(string $area, string $priority, string $title, string $description, string $suggestion, string $url = ''): array
     {
         return array('area' => $area, 'priority' => $priority, 'title' => $title, 'description' => $description, 'suggestion' => $suggestion, 'url' => $url, 'item' => __('Websitebreed', 'tempel-settings'));
+    }
+
+    private function finding_id(array $finding): string
+    {
+        $identity = implode('|', array(
+            (string) ($finding['area'] ?? ''),
+            (string) ($finding['title'] ?? ''),
+            (string) ($finding['item'] ?? ''),
+            (string) wp_parse_url((string) ($finding['url'] ?? ''), PHP_URL_PATH),
+        ));
+        return md5($identity);
+    }
+
+    private function hydrate_finding_states(array $findings, bool $reopen_resolved): array
+    {
+        $states = get_option(self::STATE_OPTION, array());
+        if (!is_array($states)) $states = array();
+        foreach ($findings as &$finding) {
+            $finding['id'] = $this->finding_id($finding);
+            $previous_state = (string) ($states[$finding['id']]['state'] ?? ($finding['state'] ?? 'open'));
+            $finding['state'] = $reopen_resolved && $previous_state === 'resolved' ? 'open' : $previous_state;
+            if (!in_array($finding['state'], array('open', 'resolved', 'ignored'), true)) $finding['state'] = 'open';
+        }
+        unset($finding);
+        return $findings;
     }
 
     private function length(string $value): int

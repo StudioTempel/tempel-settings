@@ -893,6 +893,8 @@ if (!class_exists('Admin')) {
                     wp_localize_script('tempel-site-audit', 'tempelSiteAudit', array(
                         'startPath' => '/tempel/v1/site-audit/start',
                         'statusPath' => '/tempel/v1/site-audit/status/',
+                        'latestPath' => '/tempel/v1/site-audit/latest',
+                        'findingPath' => '/tempel/v1/site-audit/finding',
                         'nonce' => wp_create_nonce('wp_rest'),
                     ));
                 }

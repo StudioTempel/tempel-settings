@@ -17,7 +17,7 @@ $content_workflow = file_get_contents($root . '/src/views/partials/content-workf
 $dashboard_audit = file_get_contents($root . '/src/includes/settings/dashboard-audit.php');
 $site_audit = file_get_contents($root . '/src/includes/settings/site-audit.php');
 
-check(strpos($plugin, "TEMPEL_SETTINGS_VERSION', '4.11.0") !== false, 'Plugin runtime version is 4.11.0');
+check(strpos($plugin, "TEMPEL_SETTINGS_VERSION', '4.11.1") !== false, 'Plugin runtime version is 4.11.1');
 check(file_exists($root . '/src/views/overview-settings.php'), 'Overview page exists');
 check(substr_count($content_workflow, "'inventory'") > 0 && substr_count($content_workflow, "'dna'") > 0 && substr_count($content_workflow, "'optimization'") > 0, 'Content tools share one three-step workflow');
 check(strpos($content_workflow, 'Content_Inventory::selected') !== false && strpos($content_workflow, 'AI_DNA::reviewed_key') !== false, 'Content workflow reports live source and DNA readiness');
@@ -28,6 +28,8 @@ check(strpos($site_audit, 'MAX_POSTS = 100') !== false && strpos($site_audit, 'M
 check(strpos($site_audit, 'AI_Assistant') === false && strpos($site_audit, 'tokens_used') !== false, 'Website scan uses no AI tokens');
 check(strpos($site_audit, 'scan_performance_and_security') !== false && strpos($site_audit, 'missing_alt_count') !== false, 'Website scan covers content, accessibility, speed and security');
 check(strpos($site_audit, "'suggestion'") !== false && strpos(file_get_contents($root . '/dist/js/site-audit.js'), 'Suggestie: ') !== false, 'Every website finding can include a concrete suggestion');
+check(strpos($site_audit, 'RESULT_OPTION') !== false && strpos($site_audit, 'update_finding_state') !== false, 'Website findings persist as an actionable list');
+check(strpos(file_get_contents($root . '/dist/js/site-audit.js'), "latestPath") !== false && strpos(file_get_contents($root . '/dist/js/site-audit.js'), "'resolved', 'ignored'") !== false, 'Latest website scan reloads with resolved and ignored actions');
 check(strpos($dashboard_audit, 'OpenAI') === false && strpos($dashboard_audit, 'AI_Assistant') === false, 'Dashboard snapshot spends no AI tokens');
 check(strpos($components, '.tempel-insight-layout') !== false && strpos(file_get_contents($root . '/src/views/overview-settings.php'), 'Waar kun je nu verbeteren?') !== false, 'Dashboard presents a distinct prioritized cockpit');
 check(strpos(file_get_contents($root . '/src/views/overview-settings.php'), 'Veelgebruikte acties') === false, 'Overview omits the redundant quick actions card');

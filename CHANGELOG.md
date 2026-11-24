@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.11.1
+
+- Maakt de websitebrede scan tot een blijvende actielijst.
+- Toont het laatste scanresultaat automatisch opnieuw na het openen van Tempel.
+- Laat aandachtspunten openen, als opgelost markeren of negeren.
+- Heropent opgeloste aandachtspunten wanneer een nieuwe scan ze nog steeds aantreft.
+
 ## 4.11.0
 - Voegt een begrensde websitebrede scan toe voor inhoud, SEO, afbeeldingen, links, fouten, snelheid en veiligheid zonder AI-tokenverbruik.
 
