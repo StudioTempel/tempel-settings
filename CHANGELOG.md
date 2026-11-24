@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.12.0
+
+- Leest de centrale Templeton-regelstatus en website-specifieke regels uit Tempel Hub.
+- Toont versie, publicatiedatum, status en actieve regels alleen-lezen in AI-instellingen.
+- Voegt een handmatige knop toe om de Hub-configuratie direct te vernieuwen.
+- Legt alle vaste AI-operation-codes vast voor exact regelbeheer in Tempel CRM.
+- Blijft compatibel met Hub-configuraties zonder een `templeton`-object.
+
 ## 4.11.1
 
 - Maakt de websitebrede scan tot een blijvende actielijst.

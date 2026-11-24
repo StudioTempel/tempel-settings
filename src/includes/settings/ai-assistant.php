@@ -10,6 +10,9 @@ use WP_REST_Response;
 /** Server-side OpenAI proxy and editor integration. */
 final class AI_Assistant
 {
+    private const OPERATION_DNA = 'dna';
+    private const OPERATION_OPTIMIZATION = 'optimization';
+    private const OPERATION_EDITOR_PREFIX = 'editor_';
     public const SETTINGS_OPTION = 'tempel_ai_settings';
     private const API_URL = 'https://api.openai.com/v1/responses';
     private const REST_NAMESPACE = 'tempel/v1';
@@ -297,7 +300,7 @@ final class AI_Assistant
             $body['tool_choice'] = 'required';
         }
 
-        $response = $this->openai_request($body, 'dna', 150, $api_key);
+        $response = $this->openai_request($body, self::OPERATION_DNA, 150, $api_key);
         if (is_wp_error($response)) {
             return new WP_Error('tempel_ai_connection', __('OpenAI kon niet worden bereikt. Probeer het later opnieuw.', 'tempel-settings'), array('status' => 502));
         }
@@ -381,7 +384,7 @@ final class AI_Assistant
                 : 'Je bent een Nederlandse webredacteur. Geef uitsluitend de gevraagde eindtekst, zonder uitleg, aanhalingstekens of markdown-codeblokken. Verzin geen feiten, namen, prijzen of beloften. Behoud de betekenis tenzij de gebruiker uitdrukkelijk iets anders vraagt.', in_array($action, array('generate', 'generate_section'), true)),
             'input' => $prompt,
             'max_output_tokens' => (int) ($settings['max_output_tokens'] ?? 1200),
-        ), 'editor_' . $action, 60, $api_key);
+        ), self::OPERATION_EDITOR_PREFIX . $action, 60, $api_key);
 
         if (is_wp_error($response)) {
             return new WP_Error('tempel_ai_connection', __('OpenAI kon niet worden bereikt. Probeer het later opnieuw.', 'tempel-settings'), array('status' => 502));
@@ -632,7 +635,7 @@ final class AI_Assistant
             'instructions' => $this->templeton_instructions('Je bent een kritische Nederlandse SEO-specialist en webredacteur. Geef uitsluitend geldig JSON terug zonder markdown.', true),
             'input' => $prompt,
             'max_output_tokens' => min(3600, max(2200, (int) ($settings['max_output_tokens'] ?? 1200))),
-        ), 'optimization', 150, $api_key);
+        ), self::OPERATION_OPTIMIZATION, 150, $api_key);
         if (is_wp_error($response)) return new WP_Error('tempel_ai_connection', __('OpenAI kon niet worden bereikt. Probeer het later opnieuw.', 'tempel-settings'));
         $status = wp_remote_retrieve_response_code($response);
         $body = json_decode(wp_remote_retrieve_body($response), true);

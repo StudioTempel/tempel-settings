@@ -19,6 +19,7 @@ final class Hub_Client
     {
         add_action('admin_post_tempel_hub_pair', array($this, 'pair'));
         add_action('admin_post_tempel_hub_disconnect', array($this, 'disconnect'));
+        add_action('admin_post_tempel_hub_refresh_config', array($this, 'refresh_config'));
         add_action('rest_api_init', array($this, 'register_challenge_route'));
         add_action(self::AUTO_PAIR_HOOK, array($this, 'auto_pair'));
 
@@ -40,9 +41,9 @@ final class Hub_Client
     }
 
     /** @return array<string, mixed> */
-    public static function config(): array
+    public static function config(bool $force = false): array
     {
-        $cached = get_transient('tempel_hub_config');
+        $cached = $force ? false : get_transient('tempel_hub_config');
         if (is_array($cached)) return $cached;
         $stored = get_option(self::OPTION, array());
         $fallback = is_array($stored['config'] ?? null) ? $stored['config'] : array();
@@ -51,11 +52,40 @@ final class Hub_Client
         if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
             $body = json_decode(wp_remote_retrieve_body($response), true);
             if (is_array($body)) {
-                set_transient('tempel_hub_config', $body, 5 * MINUTE_IN_SECONDS);
+                self::store_config($body);
                 return $body;
             }
         }
         return $fallback;
+    }
+
+    /** @return array{schema_version:int,version:int,published_at:string,enabled:bool,applied_by:string,rules:array<int,array<string,mixed>>}|array{} */
+    public static function templeton(): array
+    {
+        $templeton = self::config()['templeton'] ?? null;
+        if (!is_array($templeton)) return array();
+        $rules = array();
+        foreach ((array) ($templeton['rules'] ?? array()) as $rule) {
+            if (!is_array($rule)) continue;
+            $operation = sanitize_key((string) ($rule['operation'] ?? '*'));
+            if ($operation === '') $operation = '*';
+            $rules[] = array(
+                'id' => sanitize_text_field((string) ($rule['id'] ?? '')),
+                'title' => sanitize_text_field((string) ($rule['title'] ?? '')),
+                'category' => in_array(($rule['category'] ?? ''), array('general', 'content', 'seo'), true) ? (string) $rule['category'] : 'general',
+                'instruction' => sanitize_textarea_field((string) ($rule['instruction'] ?? '')),
+                'enabled' => (bool) ($rule['enabled'] ?? false),
+                'operation' => $operation,
+            );
+        }
+        return array(
+            'schema_version' => absint($templeton['schema_version'] ?? 1),
+            'version' => absint($templeton['version'] ?? 0),
+            'published_at' => sanitize_text_field((string) ($templeton['published_at'] ?? '')),
+            'enabled' => (bool) ($templeton['enabled'] ?? false),
+            'applied_by' => sanitize_key((string) ($templeton['applied_by'] ?? 'hub')),
+            'rules' => $rules,
+        );
     }
 
     /** @return array{hub_url:string,site_id:string,site_secret:string,connected_at:int} */
@@ -112,6 +142,17 @@ final class Hub_Client
         delete_option(self::OPTION);
         delete_transient('tempel_hub_config');
         wp_safe_redirect(add_query_arg('tempel_hub_disconnected', '1', admin_url('admin.php?page=tempel-ai-settings')));
+        exit;
+    }
+
+    public function refresh_config(): void
+    {
+        if (!current_user_can('manage_options')) wp_die(esc_html__('Je hebt geen toestemming om de Hub-configuratie te vernieuwen.', 'tempel-settings'));
+        check_admin_referer('tempel_hub_refresh_config');
+        delete_transient('tempel_hub_config');
+        $config = self::config(true);
+        $status = $config !== array() ? '1' : '0';
+        wp_safe_redirect(add_query_arg('tempel_hub_refreshed', $status, admin_url('admin.php?page=tempel-ai-settings')));
         exit;
     }
 
@@ -192,6 +233,15 @@ final class Hub_Client
     {
         update_option(self::OPTION, array('hub_url' => $hub_url, 'site_id' => sanitize_text_field((string) $body['site_id']), 'site_secret' => SecretStore::encrypt((string) $body['site_secret']), 'connected_at' => time(), 'config' => is_array($body['config'] ?? null) ? $body['config'] : array()), false);
         if (is_array($body['config'] ?? null)) set_transient('tempel_hub_config', $body['config'], 5 * MINUTE_IN_SECONDS);
+    }
+
+    private static function store_config(array $config): void
+    {
+        set_transient('tempel_hub_config', $config, 5 * MINUTE_IN_SECONDS);
+        $stored = get_option(self::OPTION, array());
+        if (!is_array($stored)) $stored = array();
+        $stored['config'] = $config;
+        update_option(self::OPTION, $stored, false);
     }
 
     private static function signed_request(string $method, string $path, string $body, int $timeout)

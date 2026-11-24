@@ -110,3 +110,8 @@ ai_check(strpos($hub, 'tempel_hub_auto_pair') !== false && strpos($hub, 'hub-cha
 ai_check(strpos($hub, '$this->schedule_auto_pair();') !== false && strpos($hub, "add_action('init', array(\$this, 'schedule_auto_pair'))") === false, 'Automatic pairing is scheduled even though the Hub client is created during init');
 ai_check(strpos($hub, 'AUTO_PAIR_VERSION_OPTION') !== false && strpos($hub, 'wp_clear_scheduled_hook') !== false, 'Every plugin update resets a previously failed automatic pairing attempt');
 ai_check(strpos($hub, 'AUTO_PAIR_RETRY_INTERVAL = 15 * MINUTE_IN_SECONDS') !== false, 'Temporary Hub failures retry within fifteen minutes');
+ai_check(strpos($hub, 'function templeton') !== false && strpos($hub, "['templeton']") !== false, 'Hub configuration exposes optional Templeton rules safely');
+ai_check(strpos($hub, 'tempel_hub_refresh_config') !== false && strpos($ai_view, 'Configuratie vernieuwen') !== false, 'Administrators can refresh the central configuration explicitly');
+ai_check(strpos($ai_view, 'Templeton-regelbeheer') !== false && stripos($ai_view, 'alleen-lezen') !== false, 'Central Templeton status and rules are shown read-only');
+ai_check(strpos($class, "OPERATION_DNA = 'dna'") !== false && strpos($class, "OPERATION_OPTIMIZATION = 'optimization'") !== false && strpos($class, "OPERATION_EDITOR_PREFIX = 'editor_'") !== false, 'AI requests use stable documented operation codes');
+ai_check(strpos($class, "['templeton']") === false, 'Central Templeton rules are not duplicated into local prompts');
