@@ -15,6 +15,8 @@ function check_styleguide(bool $condition, string $message): void
 }
 
 check_styleguide(strpos($scanner, "MAX_STYLESHEETS = 12") !== false && strpos($scanner, "MAX_CSS_BYTES = 750000") !== false, 'Styleguide scan is strictly bounded');
+check_styleguide(strpos($scanner, '), 0, 3)') !== false && strpos($scanner, 'rank($values, 7)') !== false, 'Styleguide shows only dominant reusable patterns');
+check_styleguide(strpos($scanner, 'monospace') !== false && strpos($scanner, 'rgba?') !== false, 'Styleguide filters technical font and transparent color noise');
 check_styleguide(strpos($scanner, 'wp_safe_remote_get') !== false && strpos($scanner, 'is_local_url') !== false, 'Styleguide only fetches safe local website resources');
 check_styleguide(strpos($scanner, "'colors'") !== false && strpos($scanner, "'fonts'") !== false && strpos($scanner, "'spacing'") !== false && strpos($scanner, "'buttons'") !== false, 'Styleguide inventories core visual tokens and components');
 check_styleguide(strpos($scanner, 'current_user_can(\'edit_pages\')') !== false && strpos($scanner, "check_admin_referer('tempel_style_guide_scan')") !== false, 'Styleguide scan is capability and nonce protected');
@@ -22,3 +24,4 @@ check_styleguide(strpos($view, "esc_html_e('Styleguide'") !== false && strpos($v
 check_styleguide(strpos($admin, "'tempel-style-guide'") !== false && strpos($navigation, "'tempel-style-guide'") !== false, 'Styleguide is registered in Templeton navigation');
 check_styleguide(strpos($settings, 'new Style_Guide()') !== false, 'Styleguide scanner is initialized');
 check_styleguide(strpos($css, '.tempel-style-guide__swatches') !== false && strpos($css, '.tempel-style-guide__grid') !== false, 'Styleguide uses the shared responsive UI system');
+check_styleguide(strpos($css, 'max-width: 1240px') !== false, 'Styleguide has a calm maximum reading width');

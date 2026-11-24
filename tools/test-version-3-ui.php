@@ -17,7 +17,7 @@ $content_workflow = file_get_contents($root . '/src/views/partials/content-workf
 $dashboard_audit = file_get_contents($root . '/src/includes/settings/dashboard-audit.php');
 $site_audit = file_get_contents($root . '/src/includes/settings/site-audit.php');
 
-check(strpos($plugin, "TEMPEL_SETTINGS_VERSION', '4.13.0") !== false, 'Plugin runtime version is 4.13.0');
+check(strpos($plugin, "TEMPEL_SETTINGS_VERSION', '4.13.1") !== false, 'Plugin runtime version is 4.13.1');
 check(file_exists($root . '/src/views/overview-settings.php'), 'Overview page exists');
 check(substr_count($content_workflow, "'inventory'") > 0 && substr_count($content_workflow, "'dna'") > 0 && substr_count($content_workflow, "'optimization'") > 0, 'Content tools share one three-step workflow');
 check(strpos($content_workflow, 'Content_Inventory::selected') !== false && strpos($content_workflow, 'AI_DNA::reviewed_key') !== false, 'Content workflow reports live source and DNA readiness');

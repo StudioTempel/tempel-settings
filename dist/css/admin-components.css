@@ -153,25 +153,47 @@
 @media (max-width: 782px) { .tempel-site-audit-start, .tempel-site-audit-finding { grid-template-columns: 1fr; } }
 
 .tempel-style-guide__scan { display: flex; align-items: center; justify-content: space-between; gap: var(--tempel-ui-space-5); }
+.tempel-style-guide { width: 100%; max-width: 1240px; }
 .tempel-style-guide__scan h2, .tempel-style-guide__scan p { margin: 0; }
 .tempel-style-guide__scan p { margin-top: var(--tempel-ui-space-1); color: var(--tempel-ui-color-text-muted); }
 .tempel-style-guide__meta { color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-sm); }
-.tempel-style-guide__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tempel-ui-space-4); }
-.tempel-style-guide__section--wide { grid-column: 1 / -1; }
-.tempel-style-guide__section h2 { margin: 0 0 var(--tempel-ui-space-4); }
-.tempel-style-guide__swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--tempel-ui-space-3); }
-.tempel-style-guide__swatches > div, .tempel-style-guide__tokens > div { display: grid; gap: var(--tempel-ui-space-1); }
-.tempel-style-guide__swatches span { display: block; aspect-ratio: 2 / 1; border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-sm); background: var(--swatch); }
+.tempel-style-guide__showcase { display: grid; gap: var(--tempel-ui-space-5); }
+.tempel-style-guide__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tempel-ui-space-5); }
+.tempel-style-guide__section { overflow: hidden; }
+.tempel-style-guide__section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--tempel-ui-space-4); margin-bottom: var(--tempel-ui-space-5); }
+.tempel-style-guide__section-heading span { display: block; margin-bottom: var(--tempel-ui-space-1); color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.tempel-style-guide__section-heading h2 { margin: 0; }
+.tempel-style-guide__section-heading p { max-width: 680px; margin: var(--tempel-ui-space-1) 0 0; color: var(--tempel-ui-color-text-muted); }
+.tempel-style-guide__section-heading > strong { display: grid; width: 42px; height: 42px; place-items: center; flex: 0 0 auto; border-radius: 50%; background: var(--tempel-ui-color-accent); color: #000; }
+.tempel-style-guide__swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: var(--tempel-ui-space-3); }
+.tempel-style-guide__swatch { min-width: 0; overflow: hidden; border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-md); background: var(--tempel-ui-color-background); }
+.tempel-style-guide__swatch > span { display: flex; min-height: 110px; align-items: flex-start; justify-content: flex-end; padding: var(--tempel-ui-space-2); background: var(--swatch); }
+.tempel-style-guide__swatch b { display: grid; width: 26px; height: 26px; place-items: center; color: #fff; background: rgba(0,0,0,.38); border-radius: 50%; font-size: 10px; }
+.tempel-style-guide__swatch > div { display: grid; gap: 2px; padding: var(--tempel-ui-space-3); }
 .tempel-style-guide code { color: var(--tempel-ui-color-text); font-size: var(--tempel-ui-text-xs); overflow-wrap: anywhere; }
 .tempel-style-guide small { color: var(--tempel-ui-color-text-muted); }
-.tempel-style-guide__tokens { display: grid; gap: var(--tempel-ui-space-3); }
-.tempel-style-guide__tokens > div { grid-template-columns: minmax(80px, auto) 1fr auto; align-items: center; }
-.tempel-style-guide__type { line-height: 1; }
-.tempel-style-guide__space { display: block; min-width: 2px; height: 12px; max-width: 100%; background: var(--tempel-ui-color-accent); }
-.tempel-style-guide__shape, .tempel-style-guide__shadow { display: block; width: 72px; height: 38px; border: 1px solid var(--tempel-ui-color-border); background: var(--tempel-ui-color-surface); }
-.tempel-style-guide__components { display: grid; gap: var(--tempel-ui-space-2); }
-.tempel-style-guide__components > div { display: flex; justify-content: space-between; gap: var(--tempel-ui-space-3); padding: var(--tempel-ui-space-3); border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-sm); }
-@media (max-width: 782px) { .tempel-style-guide__scan { align-items: flex-start; flex-direction: column; } .tempel-style-guide__grid { grid-template-columns: 1fr; } .tempel-style-guide__section--wide { grid-column: auto; } }
+.tempel-style-guide__font-specimens { display: grid; gap: var(--tempel-ui-space-3); }
+.tempel-style-guide__font-specimens > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--tempel-ui-space-4); align-items: center; padding: var(--tempel-ui-space-4); background: var(--tempel-ui-color-background); border-radius: var(--tempel-ui-radius-md); }
+.tempel-style-guide__font-specimens > div > span { font-size: 4rem; line-height: 1; }
+.tempel-style-guide__font-specimens strong { display: block; margin-bottom: var(--tempel-ui-space-2); font-size: 1.25rem; line-height: 1.25; }
+.tempel-style-guide__size-ramp { display: flex; min-height: 118px; align-items: flex-end; gap: var(--tempel-ui-space-4); margin-top: var(--tempel-ui-space-5); padding-top: var(--tempel-ui-space-4); overflow-x: auto; border-top: 1px solid var(--tempel-ui-color-border); }
+.tempel-style-guide__size-ramp > div { display: grid; min-width: 54px; gap: var(--tempel-ui-space-2); align-items: end; }
+.tempel-style-guide__size-ramp span { line-height: .8; white-space: nowrap; }
+.tempel-style-guide__spacing-scale { display: grid; gap: var(--tempel-ui-space-3); }
+.tempel-style-guide__spacing-scale > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--tempel-ui-space-3); align-items: center; }
+.tempel-style-guide__spacing-scale span { display: block; min-width: 2px; max-width: 100%; height: 18px; background: var(--tempel-ui-color-accent); border-radius: 4px; }
+.tempel-style-guide__radii { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: var(--tempel-ui-space-3); }
+.tempel-style-guide__radii > div { display: grid; gap: var(--tempel-ui-space-2); }
+.tempel-style-guide__radii span { display: block; aspect-ratio: 1.45; background: var(--tempel-ui-color-accent); }
+.tempel-style-guide__shadows { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--tempel-ui-space-5); padding: var(--tempel-ui-space-4); }
+.tempel-style-guide__shadows > div { display: grid; gap: var(--tempel-ui-space-4); }
+.tempel-style-guide__shadows span { display: block; height: 105px; background: var(--tempel-ui-color-surface); border-radius: var(--tempel-ui-radius-md); }
+.tempel-style-guide__components { display: grid; gap: var(--tempel-ui-space-3); }
+.tempel-style-guide__components > div { display: grid; gap: var(--tempel-ui-space-2); align-items: start; padding: var(--tempel-ui-space-4); border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-md); }
+.tempel-style-guide__button-preview { display: inline-flex; width: fit-content; min-height: 44px; align-items: center; padding: 0 var(--tempel-ui-space-4); background: var(--tempel-ui-color-accent); color: #000; border: 2px solid var(--tempel-ui-color-accent); border-radius: var(--tempel-ui-radius-pill); font-weight: 800; }
+.tempel-style-guide__button-preview.is-outline { color: var(--tempel-ui-color-text); background: transparent; }
+.tempel-style-guide__heading-preview { display: block; font-weight: 800; line-height: 1.08; }
+@media (max-width: 782px) { .tempel-style-guide__scan { align-items: flex-start; flex-direction: column; } .tempel-style-guide__grid { grid-template-columns: 1fr; } .tempel-style-guide__font-specimens > div { grid-template-columns: 1fr; } .tempel-style-guide__font-specimens > div > span { font-size: 3rem; } }
 @media (max-width: 1100px) { .tempel-insight-overview, .tempel-insight-layout { grid-template-columns: 1fr; } }
 @media (max-width: 782px) { .tempel-insight-pillars { grid-template-columns: 1fr; } .tempel-insight-score { align-items: flex-start; flex-direction: column; } .tempel-insight-action { grid-template-columns: 6px minmax(0, 1fr); } .tempel-insight-action > a, .tempel-insight-action__admin { grid-column: 2; } }
 

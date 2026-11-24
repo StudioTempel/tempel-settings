@@ -55,11 +55,11 @@ final class Style_Guide
             'scanned_at' => current_time('mysql'),
             'page_url' => esc_url_raw($page_url),
             'stylesheets' => $sources,
-            'colors' => $this->tokens($css, '/(?:#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/i', 14),
-            'fonts' => array_values(array_filter($this->declaration_values($css, 'font-family', 12), static fn(array $item): bool => !preg_match('/(?:icon|dashicon|fontawesome|swiper)/i', (string) $item['value']))),
-            'font_sizes' => $this->declaration_values($css, 'font-size', 10),
-            'radii' => $this->declaration_values($css, 'border-radius', 10),
-            'shadows' => $this->declaration_values($css, 'box-shadow', 6),
+            'colors' => array_slice(array_values(array_filter($this->tokens($css, '/(?:#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/i', 12), static fn(array $item): bool => !preg_match('/rgba?\([^)]*,\s*0(?:\.0+)?\s*\)$/i', (string) $item['value']))), 0, 8),
+            'fonts' => array_slice(array_values(array_filter($this->declaration_values($css, 'font-family', 10), static fn(array $item): bool => !preg_match('/(?:icon|dashicon|fontawesome|swiper)/i', (string) $item['value']) && !preg_match('/^\s*(?:monospace(?:\s*,\s*monospace)?|serif)\s*$/i', (string) $item['value']))), 0, 3),
+            'font_sizes' => $this->declaration_values($css, 'font-size', 6),
+            'radii' => $this->declaration_values($css, 'border-radius', 5),
+            'shadows' => $this->declaration_values($css, 'box-shadow', 4),
             'spacing' => $this->spacing_tokens($css),
             'buttons' => $this->html_components($html, 'button'),
             'headings' => $this->html_components($html, 'heading'),
@@ -124,7 +124,7 @@ final class Style_Guide
             preg_match_all('/(?:^|\s)(-?(?:\d*\.)?\d+)(px|rem|em)(?=\s|$)/i', trim($group), $tokens, PREG_SET_ORDER);
             foreach ($tokens as $token) if ((float) $token[1] > 0) $values[] = $token[1] . strtolower($token[2]);
         }
-        return $this->rank($values, 12);
+        return $this->rank($values, 7);
     }
 
     private function html_components(string $html, string $type): array
@@ -145,7 +145,7 @@ final class Style_Guide
                 if (isset($items[$key])) continue;
                 $short_label = function_exists('mb_substr') ? mb_substr($label, 0, 80) : substr($label, 0, 80);
                 $items[$key] = array('tag' => $tag, 'class' => sanitize_text_field($class), 'label' => sanitize_text_field($short_label));
-                if (count($items) >= 12) break 2;
+                if (count($items) >= 6) break 2;
             }
         }
         return array_values($items);

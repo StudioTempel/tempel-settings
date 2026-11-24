@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.13.1
+
+- De Styleguide omgebouwd tot een compacte visuele merkgids.
+- Alleen de meest gebruikte kleuren, lettertypes, maten, vormen en componenten worden getoond.
+- De pagina heeft een rustige maximale leesbreedte en betere voorbeelden voor typografie, ruimtes, schaduwen en knoppen.
+
 ## 4.13.0
 
 - Voegt een aparte Templeton-pagina Styleguide toe voor beheerders en redacteuren.
