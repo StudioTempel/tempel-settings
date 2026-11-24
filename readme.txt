@@ -29,6 +29,8 @@ Tempel combineert een bedrijfsgebonden AI-schrijfassistent met beheer, beveiligi
 * Vervangt het algemene overzicht door een rustige Templeton-werkplek voor redacteuren.
 * Verplaatst website- en back-upstatus naar Status & logboek en vereenvoudigt de navigatie tot Templeton, Instellingen en Gereedschap.
 * Houdt alle technische instellingen uitsluitend beschikbaar voor beheerders.
+* Voegt een eigen Templeton-cockpit toe met echte scores voor inhoud, vindbaarheid, DNA en techniek.
+* Rangschikt controleerbare kansen zoals ontbrekende metadata, verouderde inhoud, onbevestigd DNA, back-ups en beveiliging zonder daarvoor AI-tokens te gebruiken.
 
 = 4.9.3 =
 

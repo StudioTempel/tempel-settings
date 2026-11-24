@@ -25,6 +25,7 @@ require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/dropbox-backup.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/stager.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/php-security.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/content-inventory.php';
+require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/dashboard-audit.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/templeton-guidelines.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/ai-dna.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/hub-client.php';
