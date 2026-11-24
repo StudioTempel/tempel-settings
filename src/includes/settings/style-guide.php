@@ -63,6 +63,11 @@ final class Style_Guide
             'spacing' => $this->spacing_tokens($css),
             'buttons' => $this->html_components($html, 'button'),
             'headings' => $this->html_components($html, 'heading'),
+            'images' => $this->image_patterns($html),
+            'forms' => $this->form_patterns($html),
+            'navigation' => $this->navigation_patterns($html),
+            'cards' => $this->card_patterns($html),
+            'layout' => $this->layout_patterns($css),
             'css_bytes' => strlen($css),
         );
     }
@@ -149,6 +154,94 @@ final class Style_Guide
             }
         }
         return array_values($items);
+    }
+
+    private function image_patterns(string $html): array
+    {
+        $dom = $this->dom($html);
+        if (!$dom) return array('count' => 0, 'logo' => '', 'examples' => array(), 'ratios' => array());
+        $examples = array();
+        $ratios = array();
+        $logo = '';
+        foreach ($dom->getElementsByTagName('img') as $image) {
+            $src = $this->absolute_url((string) ($image->getAttribute('src') ?: $image->getAttribute('data-src')));
+            if ($src === '' || !$this->is_local_url($src)) continue;
+            $class_and_alt = strtolower((string) $image->getAttribute('class') . ' ' . (string) $image->getAttribute('alt'));
+            if ($logo === '' && str_contains($class_and_alt, 'logo')) $logo = esc_url_raw($src);
+            if (count($examples) < 4) $examples[] = esc_url_raw($src);
+            $width = (int) $image->getAttribute('width');
+            $height = (int) $image->getAttribute('height');
+            if ($width > 0 && $height > 0) {
+                $ratio = $width / $height;
+                $ratios[] = $ratio > 1.45 ? __('Liggend', 'tempel-settings') : ($ratio < .8 ? __('Staand', 'tempel-settings') : __('Vierkant', 'tempel-settings'));
+            }
+        }
+        return array('count' => $dom->getElementsByTagName('img')->length, 'logo' => $logo, 'examples' => array_values(array_unique($examples)), 'ratios' => $this->rank($ratios, 3));
+    }
+
+    private function form_patterns(string $html): array
+    {
+        $dom = $this->dom($html);
+        if (!$dom) return array('count' => 0, 'types' => array());
+        $types = array();
+        foreach ($dom->getElementsByTagName('input') as $input) {
+            $type = strtolower((string) ($input->getAttribute('type') ?: 'text'));
+            if (!in_array($type, array('hidden', 'submit', 'button'), true)) $types[] = sanitize_key($type);
+        }
+        foreach (array('textarea', 'select') as $tag) for ($i = 0; $i < $dom->getElementsByTagName($tag)->length; $i++) $types[] = $tag;
+        return array('count' => $dom->getElementsByTagName('form')->length, 'types' => $this->rank($types, 6));
+    }
+
+    private function navigation_patterns(string $html): array
+    {
+        $dom = $this->dom($html);
+        if (!$dom) return array('count' => 0, 'items' => 0, 'classes' => array());
+        $classes = array();
+        $items = 0;
+        foreach ($dom->getElementsByTagName('nav') as $nav) {
+            $class = trim((string) $nav->getAttribute('class'));
+            if ($class !== '') $classes[] = sanitize_text_field($class);
+            $items += $nav->getElementsByTagName('a')->length;
+        }
+        return array('count' => $dom->getElementsByTagName('nav')->length, 'items' => $items, 'classes' => array_slice(array_values(array_unique($classes)), 0, 4));
+    }
+
+    private function card_patterns(string $html): array
+    {
+        $dom = $this->dom($html);
+        if (!$dom) return array();
+        $items = array();
+        $xpath = new \DOMXPath($dom);
+        foreach ($xpath->query('//*[@class]') ?: array() as $node) {
+            $class = trim((string) $node->getAttribute('class'));
+            if (!preg_match('/(?:^|[\s_-])(?:card|tile|teaser|item)(?:[\s_-]|$)/i', $class)) continue;
+            if (preg_match('/(?:^|\s)menu-item(?:\s|$|-)/i', $class)) continue;
+            $key = strtolower($node->nodeName . '|' . $class);
+            if (!isset($items[$key])) $items[$key] = array('tag' => $node->nodeName, 'class' => sanitize_text_field($class));
+            if (count($items) >= 5) break;
+        }
+        return array_values($items);
+    }
+
+    private function layout_patterns(string $css): array
+    {
+        preg_match_all('/@media[^\{]*(?:min|max)-width\s*:\s*([^\)]+)/i', $css, $breakpoints);
+        preg_match_all('/display\s*:\s*(grid|flex)\b/i', $css, $layouts);
+        return array(
+            'widths' => $this->declaration_values($css, 'max-width', 5),
+            'breakpoints' => $this->rank(array_map('trim', $breakpoints[1] ?? array()), 5),
+            'layouts' => $this->rank(array_map('strtolower', $layouts[1] ?? array()), 2),
+        );
+    }
+
+    private function dom(string $html): ?\DOMDocument
+    {
+        if ($html === '' || !class_exists('DOMDocument')) return null;
+        $dom = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $loaded = $dom->loadHTML($html);
+        libxml_clear_errors();
+        return $loaded ? $dom : null;
     }
 
     private function rank(array $values, int $limit): array

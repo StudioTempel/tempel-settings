@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.14.0
+
+- De Styleguide uitgebreid met beeldstijl, logoherkenning, formulieren, navigatie, kaarten en layoutpatronen.
+- Dominante beeldverhoudingen, veldtypen, navigatiegebieden, contentkaarten, contentbreedtes en responsive breakpoints worden visueel weergegeven.
+- Alle nieuwe scans blijven lokaal, begrensd en zonder AI-tokenverbruik.
+
 ## 4.13.1
 
 - De Styleguide omgebouwd tot een compacte visuele merkgids.

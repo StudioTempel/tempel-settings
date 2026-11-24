@@ -22,10 +22,17 @@ final class Style_Guide_Settings extends Page
                     <section class="tempel-style-guide__showcase">
                         <?php $this->colors((array) $guide['colors']); ?>
                         <?php $this->typography((array) $guide['fonts'], (array) $guide['font_sizes']); ?>
+                        <?php $this->imagery((array) ($guide['images'] ?? array())); ?>
+                        <div class="tempel-style-guide__grid">
+                            <?php $this->forms((array) ($guide['forms'] ?? array())); ?>
+                            <?php $this->navigation((array) ($guide['navigation'] ?? array())); ?>
+                        </div>
+                        <?php $this->cards((array) ($guide['cards'] ?? array())); ?>
                         <div class="tempel-style-guide__grid">
                             <?php $this->spacing((array) $guide['spacing']); ?>
                             <?php $this->radii((array) $guide['radii']); ?>
                         </div>
+                        <?php $this->layout((array) ($guide['layout'] ?? array())); ?>
                         <?php $this->shadows((array) $guide['shadows']); ?>
                         <div class="tempel-style-guide__grid">
                             <?php $this->components(__('Knoppen en links', 'tempel-settings'), (array) $guide['buttons'], 'buttons'); ?>
@@ -55,6 +62,39 @@ final class Style_Guide_Settings extends Page
     {
         $items = array_slice($items, 0, 7);
         ?><article class="tempel-ui-card tempel-style-guide__section"><div class="tempel-style-guide__section-heading"><div><span><?php esc_html_e('Ritme', 'tempel-settings'); ?></span><h2><?php esc_html_e('Ruimtes', 'tempel-settings'); ?></h2></div></div><div class="tempel-style-guide__spacing-scale"><?php foreach ($items as $item) : $value = (string) $item['value']; ?><div><code><?php echo esc_html($value); ?></code><span style="width:<?php echo esc_attr($this->length_value($value)); ?>"></span></div><?php endforeach; ?></div><?php $this->empty_state($items); ?></article><?php
+    }
+
+    private function imagery(array $data): void
+    {
+        $examples = array_slice((array) ($data['examples'] ?? array()), 0, 4);
+        $ratios = array_slice((array) ($data['ratios'] ?? array()), 0, 3);
+        ?><article class="tempel-ui-card tempel-style-guide__section"><div class="tempel-style-guide__section-heading"><div><span><?php esc_html_e('Beeldtaal', 'tempel-settings'); ?></span><h2><?php esc_html_e('Logo en fotografie', 'tempel-settings'); ?></h2><p><?php echo esc_html(sprintf(__('%d afbeeldingen op de homepage gevonden.', 'tempel-settings'), (int) ($data['count'] ?? 0))); ?></p></div></div><?php if (!empty($data['logo'])) : ?><div class="tempel-style-guide__logo"><span><?php esc_html_e('Gedetecteerd logo', 'tempel-settings'); ?></span><img src="<?php echo esc_url((string) $data['logo']); ?>" alt=""></div><?php endif; ?><div class="tempel-style-guide__images"><?php foreach ($examples as $url) : ?><img src="<?php echo esc_url((string) $url); ?>" alt="" loading="lazy"><?php endforeach; ?></div><div class="tempel-style-guide__chips"><?php foreach ($ratios as $ratio) : ?><span><?php echo esc_html((string) $ratio['value']); ?> <small><?php echo esc_html((string) $ratio['count']); ?>×</small></span><?php endforeach; ?></div><?php $this->empty_state($examples); ?></article><?php
+    }
+
+    private function forms(array $data): void
+    {
+        $types = array_slice((array) ($data['types'] ?? array()), 0, 6);
+        ?><article class="tempel-ui-card tempel-style-guide__section"><div class="tempel-style-guide__section-heading"><div><span><?php esc_html_e('Interactie', 'tempel-settings'); ?></span><h2><?php esc_html_e('Formulieren', 'tempel-settings'); ?></h2><p><?php echo esc_html(sprintf(__('%d formulieren op de homepage.', 'tempel-settings'), (int) ($data['count'] ?? 0))); ?></p></div></div><div class="tempel-style-guide__form-preview"><label><?php esc_html_e('Voorbeeldveld', 'tempel-settings'); ?><input type="text" value="" placeholder="<?php esc_attr_e('Vul je gegevens in', 'tempel-settings'); ?>" readonly></label><label><?php esc_html_e('Keuze', 'tempel-settings'); ?><select disabled><option><?php esc_html_e('Selecteer een optie', 'tempel-settings'); ?></option></select></label></div><div class="tempel-style-guide__chips"><?php foreach ($types as $item) : ?><span><?php echo esc_html((string) $item['value']); ?> <small><?php echo esc_html((string) $item['count']); ?>×</small></span><?php endforeach; ?></div><?php $this->empty_state($types); ?></article><?php
+    }
+
+    private function navigation(array $data): void
+    {
+        $classes = array_slice((array) ($data['classes'] ?? array()), 0, 4);
+        ?><article class="tempel-ui-card tempel-style-guide__section"><div class="tempel-style-guide__section-heading"><div><span><?php esc_html_e('Oriëntatie', 'tempel-settings'); ?></span><h2><?php esc_html_e('Navigatie', 'tempel-settings'); ?></h2><p><?php echo esc_html(sprintf(__('%1$d navigatiegebieden met %2$d links.', 'tempel-settings'), (int) ($data['count'] ?? 0), (int) ($data['items'] ?? 0))); ?></p></div></div><nav class="tempel-style-guide__nav-preview"><span class="is-active"><?php esc_html_e('Actief', 'tempel-settings'); ?></span><span><?php esc_html_e('Over ons', 'tempel-settings'); ?></span><span><?php esc_html_e('Contact', 'tempel-settings'); ?></span></nav><div class="tempel-style-guide__chips"><?php foreach ($classes as $class) : ?><code><?php echo esc_html((string) $class); ?></code><?php endforeach; ?></div></article><?php
+    }
+
+    private function cards(array $items): void
+    {
+        $items = array_slice($items, 0, 5);
+        ?><article class="tempel-ui-card tempel-style-guide__section"><div class="tempel-style-guide__section-heading"><div><span><?php esc_html_e('Patronen', 'tempel-settings'); ?></span><h2><?php esc_html_e('Kaarten en tegels', 'tempel-settings'); ?></h2><p><?php esc_html_e('Herbruikbare contentblokken die op de homepage herkenbaar zijn.', 'tempel-settings'); ?></p></div></div><div class="tempel-style-guide__card-preview"><div><span></span><small><?php esc_html_e('Categorie', 'tempel-settings'); ?></small><strong><?php esc_html_e('Voorbeeld van een inhoudskaart', 'tempel-settings'); ?></strong><p><?php esc_html_e('Een rustige combinatie van beeld, kop en korte toelichting.', 'tempel-settings'); ?></p></div><div><span></span><small><?php esc_html_e('Uitgelicht', 'tempel-settings'); ?></small><strong><?php esc_html_e('Tweede kaartvariant', 'tempel-settings'); ?></strong><p><?php esc_html_e('Voor onderlinge vergelijking van vorm en ritme.', 'tempel-settings'); ?></p></div></div><div class="tempel-style-guide__chips"><?php foreach ($items as $item) : ?><code><?php echo esc_html((string) $item['tag'] . '.' . str_replace(' ', '.', (string) $item['class'])); ?></code><?php endforeach; ?></div><?php $this->empty_state($items); ?></article><?php
+    }
+
+    private function layout(array $data): void
+    {
+        $widths = array_slice((array) ($data['widths'] ?? array()), 0, 5);
+        $breakpoints = array_slice((array) ($data['breakpoints'] ?? array()), 0, 5);
+        $layouts = (array) ($data['layouts'] ?? array());
+        ?><article class="tempel-ui-card tempel-style-guide__section"><div class="tempel-style-guide__section-heading"><div><span><?php esc_html_e('Compositie', 'tempel-settings'); ?></span><h2><?php esc_html_e('Layout en responsive', 'tempel-settings'); ?></h2><p><?php esc_html_e('Veelgebruikte contentbreedtes, grids en omslagpunten.', 'tempel-settings'); ?></p></div></div><div class="tempel-style-guide__layout-preview"><div class="is-wide"></div><div class="is-medium"></div><div class="is-narrow"></div></div><dl class="tempel-style-guide__layout-data"><div><dt><?php esc_html_e('Maximale breedtes', 'tempel-settings'); ?></dt><dd><?php foreach ($widths as $item) : ?><code><?php echo esc_html((string) $item['value']); ?></code><?php endforeach; ?></dd></div><div><dt><?php esc_html_e('Breakpoints', 'tempel-settings'); ?></dt><dd><?php foreach ($breakpoints as $item) : ?><code><?php echo esc_html((string) $item['value']); ?></code><?php endforeach; ?></dd></div><div><dt><?php esc_html_e('Layoutsystemen', 'tempel-settings'); ?></dt><dd><?php foreach ($layouts as $item) : ?><span><?php echo esc_html(ucfirst((string) $item['value'])); ?> · <?php echo esc_html((string) $item['count']); ?>×</span><?php endforeach; ?></dd></div></dl></article><?php
     }
 
     private function radii(array $items): void
