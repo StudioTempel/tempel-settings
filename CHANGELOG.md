@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.13.0
+
+- Voegt een aparte Templeton-pagina Styleguide toe voor beheerders en redacteuren.
+- Scant begrensd uitsluitend de eigen website en maximaal 12 lokale stylesheets, zonder AI-tokens.
+- Inventariseert kleuren, lettertypes, tekstgroottes, ruimtes, afrondingen, schaduwen, knoppen en koppen.
+- Presenteert de gevonden stijlen als een responsieve visuele gids en bewaart de laatste scan lokaal.
+
 ## 4.12.1
 
 - Combineert de vaste prioriteiten en de bevindingen uit de laatste websitescan in één actielijst.

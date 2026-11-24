@@ -27,6 +27,7 @@ require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/php-security.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/content-inventory.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/dashboard-audit.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/site-audit.php';
+require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/style-guide.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/templeton-guidelines.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/ai-dna.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/hub-client.php';
@@ -49,6 +50,7 @@ if(!class_exists('Settings')) {
             new Hub_Client();
             new AI_Assistant();
             new Site_Audit();
+            new Style_Guide();
 
             if(sanitize_checkbox_value(return_option('tmpl_settings', 'compact_publish_box'))) {
                 new Compact_Publish_Box();

@@ -17,6 +17,7 @@ require_once TEMPEL_SETTINGS_DIR . 'src/views/ai-settings.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/views/dna-settings.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/views/optimization-settings.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/views/content-inventory-settings.php';
+require_once TEMPEL_SETTINGS_DIR . 'src/views/style-guide-settings.php';
 
 // Widgets
 require_once TEMPEL_SETTINGS_DIR . 'src/widgets/status-widget.php';
@@ -287,6 +288,17 @@ if (!class_exists('Admin')) {
                 'tempel-dna-settings',
                 $this->get_menu_icon(),
                 2,
+                'tempel-settings',
+                true,
+                'edit_pages'
+            );
+
+            $this->pages['tempel-style-guide'] = new Style_Guide_Settings(
+                __('Styleguide', 'tempel-settings'),
+                __('Styleguide', 'tempel-settings'),
+                'tempel-style-guide',
+                $this->get_menu_icon(),
+                3,
                 'tempel-settings',
                 true,
                 'edit_pages'
