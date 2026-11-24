@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.12.1
+
+- Combineert de vaste prioriteiten en de bevindingen uit de laatste websitescan in één actielijst.
+- Telt alleen open scanbevindingen mee in de prioriteitenteller en werkt die teller direct bij na oplossen of negeren.
+- Houdt de scanbediening compact en verwijdert het losse dubbele resultatenpaneel.
+
 ## 4.12.0
 
 - Leest de centrale Templeton-regelstatus en website-specifieke regels uit Tempel Hub.

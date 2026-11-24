@@ -14,11 +14,14 @@
     function render(result) {
         var section = byId('tempel-site-audit-result');
         var list = byId('tempel-site-audit-findings');
+        var findings = result.findings || [];
         section.hidden = false; list.innerHTML = '';
+        var count = byId('tempel-insight-count');
+        if (count) count.textContent = String(Number(count.dataset.staticCount || 0) + findings.filter(function (item) { return (item.state || 'open') === 'open'; }).length);
         setText('tempel-site-audit-score', String(result.score || 0));
         setText('tempel-site-audit-summary', (result.scanned_posts || 0) + ' onderdelen en ' + (result.checked_links || 0) + ' links gecontroleerd · 0 AI-tokens');
         setText('tempel-site-audit-console-note', result.console_note || '');
-        (result.findings || []).forEach(function (item) {
+        findings.forEach(function (item) {
             var article = document.createElement('article');
             article.className = 'tempel-site-audit-finding is-' + String(item.priority || 'low');
             article.dataset.findingId = item.id || '';
@@ -36,7 +39,7 @@
             article.appendChild(actions);
             list.appendChild(article);
         });
-        if (!(result.findings || []).length) { var empty = document.createElement('p'); empty.textContent = 'Geen directe aandachtspunten gevonden.'; list.appendChild(empty); }
+        if (!findings.length) { var empty = document.createElement('p'); empty.textContent = 'Geen aanvullende aandachtspunten gevonden.'; list.appendChild(empty); }
         byId('tempel-site-audit-progress').hidden = true;
         section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -47,6 +50,8 @@
         wp.apiFetch({ path: tempelSiteAudit.findingPath, method: 'POST', headers: { 'X-WP-Nonce': tempelSiteAudit.nonce }, data: { finding_id: id, state: state } }).then(function () {
             article.dataset.state = state; article.classList.remove('is-saving');
             article.querySelectorAll('[data-state]').forEach(function (button) { var active = button.dataset.state === state; button.classList.toggle('is-active', active); button.textContent = (button.dataset.state === 'resolved' ? 'Opgelost' : 'Negeren') + (active ? ' ✓' : ''); });
+            var count = byId('tempel-insight-count');
+            if (count) count.textContent = String(Number(count.dataset.staticCount || 0) + Array.prototype.filter.call(byId('tempel-site-audit-findings').querySelectorAll('.tempel-site-audit-finding'), function (finding) { return (finding.dataset.state || 'open') === 'open'; }).length);
         }).catch(function (error) { article.classList.remove('is-saving'); setText('tempel-site-audit-message', error && error.message ? error.message : 'De status kon niet worden opgeslagen.'); });
     }
     function poll(jobId, button) {

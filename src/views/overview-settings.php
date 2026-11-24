@@ -47,7 +47,7 @@ final class Overview_Settings extends Page
 
                 <div class="tempel-insight-layout">
                     <section class="tempel-insight-actions">
-                        <header><div><span class="tempel-content-home__number"><?php esc_html_e('Prioriteiten', 'tempel-settings'); ?></span><h2><?php esc_html_e('Waar kun je nu verbeteren?', 'tempel-settings'); ?></h2><p><?php esc_html_e('Templeton zet controleerbare signalen op volgorde. Jij bepaalt wat er verandert.', 'tempel-settings'); ?></p></div><span class="tempel-insight-count"><?php echo esc_html((string) count($audit['opportunities'])); ?></span></header>
+                        <header><div><span class="tempel-content-home__number"><?php esc_html_e('Prioriteiten', 'tempel-settings'); ?></span><h2><?php esc_html_e('Waar kun je nu verbeteren?', 'tempel-settings'); ?></h2><p><?php esc_html_e('Templeton combineert de vaste controles met de laatste websitescan. Jij bepaalt wat er verandert.', 'tempel-settings'); ?></p></div><span id="tempel-insight-count" class="tempel-insight-count" data-static-count="<?php echo esc_attr((string) count($audit['opportunities'])); ?>"><?php echo esc_html((string) count($audit['opportunities'])); ?></span></header>
                         <div class="tempel-insight-action-list">
                             <?php if (!$audit['opportunities']) : ?><div class="tempel-ui-notice tempel-ui-notice--success"><strong><?php esc_html_e('Geen directe aandachtspunten gevonden', 'tempel-settings'); ?></strong><p><?php esc_html_e('Gebruik Optimalisatie voor een inhoudelijke controle van een specifieke pagina.', 'tempel-settings'); ?></p></div><?php endif; ?>
                             <?php foreach ($audit['opportunities'] as $opportunity) : ?>
@@ -58,6 +58,11 @@ final class Overview_Settings extends Page
                                 </article>
                             <?php endforeach; ?>
                         </div>
+                        <section id="tempel-site-audit-result" class="tempel-site-audit-result tempel-insight-scan-results" hidden>
+                            <header><div class="tempel-site-audit-score"><strong id="tempel-site-audit-score">0</strong><span>/ 100</span></div><div><h3><?php esc_html_e('Uit de laatste websitescan', 'tempel-settings'); ?></h3><p id="tempel-site-audit-summary"></p></div></header>
+                            <div id="tempel-site-audit-findings" class="tempel-site-audit-findings"></div>
+                            <p id="tempel-site-audit-console-note" class="tempel-ui-field__help"></p>
+                        </section>
                     </section>
 
                     <aside class="tempel-insight-context">
@@ -123,11 +128,6 @@ final class Overview_Settings extends Page
                 <button type="button" class="button button-primary" id="tempel-site-audit-start"><?php esc_html_e('Website scannen', 'tempel-settings'); ?></button>
                 <p id="tempel-site-audit-message" class="tempel-ui-field__help" aria-live="polite"></p>
                 <div id="tempel-site-audit-progress" class="tempel-ui-progress" hidden><div class="tempel-ui-progress__header"><strong id="tempel-site-audit-phase"><?php esc_html_e('Scan voorbereiden', 'tempel-settings'); ?></strong><span id="tempel-site-audit-percent">5%</span></div><progress max="100" value="5"></progress></div>
-            </section>
-            <section id="tempel-site-audit-result" class="tempel-site-audit-result" hidden>
-                <header><div class="tempel-site-audit-score"><strong id="tempel-site-audit-score">0</strong><span>/ 100</span></div><div><h2><?php esc_html_e('Resultaat sitescan', 'tempel-settings'); ?></h2><p id="tempel-site-audit-summary"></p></div></header>
-                <div id="tempel-site-audit-findings" class="tempel-site-audit-findings"></div>
-                <p id="tempel-site-audit-console-note" class="tempel-ui-field__help"></p>
             </section>
         </section>
         <?php

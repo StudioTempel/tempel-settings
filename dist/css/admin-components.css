@@ -113,6 +113,8 @@
 .tempel-site-audit-start p { margin: var(--tempel-ui-space-1) 0 0; color: var(--tempel-ui-color-text-muted); }
 .tempel-site-audit-start .tempel-ui-field__help, .tempel-site-audit-start .tempel-ui-progress { grid-column: 1 / -1; }
 .tempel-site-audit-result { margin-top: var(--tempel-ui-space-4); }
+.tempel-insight-scan-results { padding-top: var(--tempel-ui-space-5); border-top: 1px solid var(--tempel-ui-color-border); }
+.tempel-insight-scan-results > header h3 { margin: 0; font-size: var(--tempel-ui-text-lg); }
 .tempel-site-audit-result > header { display: flex; align-items: center; gap: var(--tempel-ui-space-4); margin-bottom: var(--tempel-ui-space-4); }
 .tempel-site-audit-result > header h2, .tempel-site-audit-result > header p { margin: 0; }
 .tempel-site-audit-score { display: flex; align-items: baseline; color: var(--tempel-ui-color-text); }
