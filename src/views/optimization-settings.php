@@ -4,6 +4,7 @@ namespace Tempel;
 
 require_once TEMPEL_SETTINGS_DIR . 'src/abstract/page.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/views/partials/settings-navigation.php';
+require_once TEMPEL_SETTINGS_DIR . 'src/views/partials/content-workflow.php';
 
 final class Optimization_Settings extends Page
 {
@@ -16,6 +17,10 @@ final class Optimization_Settings extends Page
             'orderby' => 'title',
             'order' => 'ASC',
         ));
+        $dna_settings = AI_DNA::settings();
+        $dna_filled = count(array_filter(array_keys(AI_DNA::fields()), static fn(string $key): bool => trim((string) ($dna_settings[$key] ?? '')) !== ''));
+        $active_sources = count(array_filter(Content_Inventory::post_types(), static fn(array $item, string $key): bool => (int) $item['count'] > 0 && Content_Inventory::selected('post_types', $key), ARRAY_FILTER_USE_BOTH));
+        $active_sources += count(array_filter(Content_Inventory::acf_fields(), static fn(array $item, string $key): bool => !empty($item['supported']) && Content_Inventory::selected('acf_fields', $key), ARRAY_FILTER_USE_BOTH));
         ?>
         <div class="tmpl_settings__wrap">
             <div class="tmpl_settings__page" id="tmpl_optimization_settings">
@@ -26,6 +31,14 @@ final class Optimization_Settings extends Page
                             <header class="tempel-ui-page-header">
                                 <div><h1><?php esc_html_e('Optimalisatie', 'tempel-settings'); ?></h1><p><?php esc_html_e('Scan een bestaande pagina en ontvang een controleerbaar verbeterplan op basis van inhoud, SEO-data en het bedrijfs-DNA.', 'tempel-settings'); ?></p></div>
                             </header>
+
+                            <?php content_workflow('optimization'); ?>
+
+                            <div class="tempel-optimization-context" aria-label="<?php esc_attr_e('Gebruikte context', 'tempel-settings'); ?>">
+                                <span><strong><?php echo esc_html((string) $active_sources); ?></strong> <?php esc_html_e('actieve websitebronnen', 'tempel-settings'); ?></span>
+                                <span><strong><?php echo esc_html((string) $dna_filled); ?>/<?php echo esc_html((string) count(AI_DNA::fields())); ?></strong> <?php esc_html_e('DNA-velden ingevuld', 'tempel-settings'); ?></span>
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=tempel-content-inventory')); ?>"><?php esc_html_e('Context beheren', 'tempel-settings'); ?></a>
+                            </div>
 
                             <section class="tempel-ui-card tempel-optimization-start">
                                 <div class="tempel-ui-field">

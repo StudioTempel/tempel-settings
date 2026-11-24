@@ -362,6 +362,11 @@ class Status_Settings extends Page
 
     private function get_status_cards(): array
     {
+        $settings = get_option('tmpl_settings', array());
+        $settings = is_array($settings) ? $settings : array();
+        $security_on = ($settings['security_lock'] ?? '') === 'on';
+        $backup = Dropbox_Backup::status();
+        $backup_state = sanitize_key((string) ($backup['state'] ?? 'idle'));
         $mail = Status_Log::get_mail_status();
         $api = Status_Log::get_api_status();
         $gravity_forms = Status_Monitor::get_gravity_forms_status();
@@ -371,6 +376,8 @@ class Status_Settings extends Page
         $cron = $this->get_cron_status();
 
         return array(
+            array('label' => __('Beveiliging', 'tempel-settings'), 'status' => $security_on ? 'success' : 'warning', 'message' => $security_on ? __('Plugininstallaties en nieuwe beheerders zijn geblokkeerd.', 'tempel-settings') : __('De beveiligingsblokkade staat uit.', 'tempel-settings')),
+            array('label' => __('Back-up', 'tempel-settings'), 'status' => $this->backup_card_status($backup_state), 'message' => (string) ($backup['message'] ?? __('Nog geen back-up uitgevoerd.', 'tempel-settings'))),
             array('label' => 'WordPress', 'status' => version_compare(get_bloginfo('version'), '7.1', '>=') ? 'success' : 'info', 'message' => sprintf(__('Versie %s', 'tempel-settings'), get_bloginfo('version'))),
             array('label' => 'PHP', 'status' => version_compare(PHP_VERSION, '8.2', '>=') ? 'success' : 'warning', 'message' => sprintf(__('Versie %s', 'tempel-settings'), PHP_VERSION)),
             array('label' => __('Geheugen', 'tempel-settings'), 'status' => $memory_mb >= 128 || $memory_mb === 0 ? 'success' : 'warning', 'message' => $memory_mb > 0 ? sprintf(__('%d MB beschikbaar', 'tempel-settings'), $memory_mb) : __('Geen vaste limiet gevonden', 'tempel-settings')),
@@ -382,6 +389,14 @@ class Status_Settings extends Page
             array('label' => 'HTTPS', 'status' => is_ssl() ? 'success' : 'warning', 'message' => is_ssl() ? __('Beveiligde verbinding actief', 'tempel-settings') : __('WordPress-beheer draait niet via HTTPS', 'tempel-settings')),
             array('label' => __('Zoekmachines', 'tempel-settings'), 'status' => get_option('blog_public') ? 'success' : 'warning', 'message' => get_option('blog_public') ? __('Indexering toegestaan', 'tempel-settings') : __('Indexering wordt ontmoedigd', 'tempel-settings')),
         );
+    }
+
+    private function backup_card_status(string $state): string
+    {
+        if ($state === 'success') return 'success';
+        if ($state === 'error') return 'error';
+        if (in_array($state, array('queued', 'running', 'uploading'), true)) return 'info';
+        return 'warning';
     }
 
     private function get_cron_status(): array

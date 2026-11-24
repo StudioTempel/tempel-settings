@@ -9,6 +9,9 @@ final class Content_Inventory
 
     public static function post_types(): array
     {
+        static $output = null;
+        if (is_array($output)) return $output;
+
         $types = get_post_types(array('public' => true), 'objects');
         unset($types['attachment']);
         $output = array();
@@ -24,6 +27,9 @@ final class Content_Inventory
 
     public static function acf_fields(): array
     {
+        static $output = null;
+        if (is_array($output)) return $output;
+
         if (!function_exists('acf_get_field_groups') || !function_exists('acf_get_fields')) return array();
         $output = array();
         foreach ((array) acf_get_field_groups() as $group) {
@@ -64,7 +70,10 @@ final class Content_Inventory
 
     public static function seo_sources(): array
     {
-        return array(
+        static $sources = null;
+        if (is_array($sources)) return $sources;
+
+        $sources = array(
             'yoast' => array(
                 'label' => 'Yoast SEO',
                 'detected' => defined('WPSEO_VERSION') || class_exists('WPSEO_Options'),
@@ -81,6 +90,7 @@ final class Content_Inventory
                 'fields' => array('_seopress_titles_title', '_seopress_titles_desc', '_seopress_analysis_target_kw'),
             ),
         );
+        return $sources;
     }
 
     public static function sanitize($input): array

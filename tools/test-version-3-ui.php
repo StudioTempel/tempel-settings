@@ -13,9 +13,13 @@ $admin = file_get_contents($root . '/src/admin.php');
 $backup = file_get_contents($root . '/src/includes/settings/dropbox-backup.php');
 $navigation = file_get_contents($root . '/src/views/partials/settings-navigation.php');
 $components = file_get_contents($root . '/dist/css/admin-components.css');
+$content_workflow = file_get_contents($root . '/src/views/partials/content-workflow.php');
 
-check(strpos($plugin, "TEMPEL_SETTINGS_VERSION', '4.9.3") !== false, 'Plugin runtime version is 4.9.3');
+check(strpos($plugin, "TEMPEL_SETTINGS_VERSION', '4.10.0") !== false, 'Plugin runtime version is 4.10.0');
 check(file_exists($root . '/src/views/overview-settings.php'), 'Overview page exists');
+check(substr_count($content_workflow, "'inventory'") > 0 && substr_count($content_workflow, "'dna'") > 0 && substr_count($content_workflow, "'optimization'") > 0, 'Content tools share one three-step workflow');
+check(strpos($content_workflow, 'Content_Inventory::selected') !== false && strpos($content_workflow, 'AI_DNA::reviewed_key') !== false, 'Content workflow reports live source and DNA readiness');
+check(strpos($components, '.tempel-content-workflow__step.is-current') !== false && strpos($components, '.tempel-content-next-step') !== false, 'Content workflow has consistent navigation and next-step styling');
 check(strpos(file_get_contents($root . '/src/views/overview-settings.php'), 'Veelgebruikte acties') === false, 'Overview omits the redundant quick actions card');
 $widget_view = file_get_contents($root . '/src/views/widget-settings.php');
 $settings_js = file_get_contents($root . '/dist/js/settings.js');
@@ -45,7 +49,10 @@ check(strpos($admin, "add_filter('admin_body_class', array(\$this, 'add_admin_bo
 check(strpos($admin, "str_starts_with(\$screen_id, 'admin_page_tempel-')") !== false && strpos($admin, 'self::$registered_pages[$page]') !== false, 'Hidden Tempel detail pages receive the shared styles');
 check(strpos($admin, "remove_submenu_page('tempel-settings'") === false, 'Detail pages remain registered for direct access');
 check(strpos($admin, 'tempel-settings-submenu-visibility') !== false, 'Duplicate detail links are hidden visually');
-check(strpos($navigation, "__('Gereedschap'") !== false, 'Navigation contains the four-destination structure');
+check(strpos($navigation, "__('Templeton'") !== false && strpos($navigation, "__('Instellingen'") !== false && strpos($navigation, "__('Gereedschap'") !== false, 'Navigation contains the three clear destinations');
+check(strpos($navigation, "array('tempel-backup-settings', 'tempel-stager-settings', 'tempel-status-settings')") !== false, 'Status and log are grouped with tools');
+check(substr_count($admin, "'edit_pages'") >= 4 && strpos($admin, 'option_page_capability_tempel_content_inventory') !== false, 'Editors can use only the complete Templeton workflow');
+check(strpos($admin, "new General_Settings(") !== false && strpos($admin, "new Status_Settings(") !== false, 'Administrative settings and status remain separately registered');
 check(strpos($navigation, "'tempel-info-settings'") === false, 'Info no longer appears as a separate navigation item');
 check(strpos(file_get_contents($root . '/src/views/status-settings.php'), 'render_sections()') !== false, 'Status and log page contains the Info sections');
 check(strpos($admin, 'tempel_dropbox_backup_status') !== false, 'Live backup status is localized for the admin');

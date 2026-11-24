@@ -4,6 +4,7 @@ namespace Tempel;
 
 require_once TEMPEL_SETTINGS_DIR . 'src/abstract/page.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/views/partials/settings-navigation.php';
+require_once TEMPEL_SETTINGS_DIR . 'src/views/partials/content-workflow.php';
 
 final class DNA_Settings extends Page
 {
@@ -27,6 +28,8 @@ final class DNA_Settings extends Page
                                     <p><?php esc_html_e('Leg vast hoe dit bedrijf denkt, klinkt en zich onderscheidt. Tempel AI gebruikt dit profiel bij iedere opdracht.', 'tempel-settings'); ?></p>
                                 </div>
                             </header>
+
+                            <?php content_workflow('dna'); ?>
 
                             <details class="tempel-ui-card tempel-dna-generator">
                                 <summary class="tempel-dna-generator__summary"><span><strong><?php esc_html_e('DNA-voorstel maken', 'tempel-settings'); ?></strong><small><?php esc_html_e('Analyseer de website en maak een voorstel voor alle hoofdstukken.', 'tempel-settings'); ?></small></span></summary>
@@ -122,6 +125,10 @@ final class DNA_Settings extends Page
                                 <?php endforeach; ?>
                                 <div class="settings__form__footer"><div class="form__footer__inner"><?php submit_button(__('DNA opslaan', 'tempel-settings')); ?></div></div>
                             </form>
+                            <aside class="tempel-content-next-step">
+                                <div><strong><?php esc_html_e('Gebruik dit DNA bij een bestaande pagina', 'tempel-settings'); ?></strong><p><?php esc_html_e('De optimalisatiescan combineert de pagina-inhoud, geselecteerde bronnen, SEO-data en dit bedrijfsprofiel.', 'tempel-settings'); ?></p></div>
+                                <a class="button button-secondary" href="<?php echo esc_url(admin_url('admin.php?page=tempel-optimization-settings')); ?>"><?php esc_html_e('Pagina optimaliseren', 'tempel-settings'); ?></a>
+                            </aside>
                         </div>
                     </main>
                 </div>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.10.0 — 2026-11-24
+
+- Verbindt Contentinventaris, DNA en Optimalisatie tot één herkenbare contentworkflow.
+- Toont per stap live hoeveel bronnen actief zijn, hoeveel DNA-velden zijn ingevuld en gecontroleerd, en of optimaliseren gereed is.
+- Vervangt het algemene overzicht door een rustige Templeton-werkplek voor redacteuren.
+- Verplaatst website- en back-upstatus naar Status & logboek en vereenvoudigt de navigatie tot Templeton, Instellingen en Gereedschap.
+- Houdt alle technische instellingen uitsluitend beschikbaar voor beheerders.
+
 ## 4.9.2 — 2026-11-24
 
 - Koppelt een website automatisch met Tempel Hub zodra het domein daar geregistreerd staat en de domeinchallenge slaagt.

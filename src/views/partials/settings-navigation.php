@@ -30,11 +30,9 @@ function settings_navigation()
 function menu_loop($pages)
 {
     $groups = array(
-        __('Overzicht', 'tempel-settings') => array('tempel-settings'),
-        __('Content', 'tempel-settings') => array('tempel-content-inventory', 'tempel-dna-settings', 'tempel-optimization-settings'),
-        __('Beheer', 'tempel-settings') => array('tempel-general-settings', 'tempel-widget-settings', 'tempel-gform-address-settings', 'tempel-performance-settings', 'tempel-mail-settings', 'tempel-ai-settings', 'tempel-templeton-settings'),
-        __('Gereedschap', 'tempel-settings') => array('tempel-backup-settings', 'tempel-stager-settings'),
-        __('Logboek', 'tempel-settings') => array('tempel-status-settings'),
+        __('Templeton', 'tempel-settings') => array('tempel-settings', 'tempel-content-inventory', 'tempel-dna-settings', 'tempel-optimization-settings'),
+        __('Instellingen', 'tempel-settings') => array('tempel-general-settings', 'tempel-widget-settings', 'tempel-gform-address-settings', 'tempel-performance-settings', 'tempel-mail-settings', 'tempel-ai-settings'),
+        __('Gereedschap', 'tempel-settings') => array('tempel-backup-settings', 'tempel-stager-settings', 'tempel-status-settings'),
     );
 
     echo '<ul>';
