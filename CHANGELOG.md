@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.15.0
+
+- Rapporteert de Tempel-versie en de installatie-, activatie- en versiestatus van Breeze veilig aan Tempel CRM.
+- Synchroniseert na koppelen, ieder uur en uitgesteld na relevante plugininstallaties, updates, activaties, deactivaties en verwijderingen.
+- Voegt een handmatige statussynchronisatie met rechten- en noncecontrole toe aan de Hub-instellingen.
+- Hergebruikt de bestaande sitegebonden HMAC-koppeling; secrets worden niet gelogd en detectiefouten leveren geen onjuiste ontbrekend-status op.
+
 ## 4.14.0
 
 - De Styleguide uitgebreid met beeldstijl, logoherkenning, formulieren, navigatie, kaarten en layoutpatronen.

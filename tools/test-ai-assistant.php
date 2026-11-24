@@ -113,5 +113,13 @@ ai_check(strpos($hub, 'AUTO_PAIR_RETRY_INTERVAL = 15 * MINUTE_IN_SECONDS') !== f
 ai_check(strpos($hub, 'function templeton') !== false && strpos($hub, "['templeton']") !== false, 'Hub configuration exposes optional Templeton rules safely');
 ai_check(strpos($hub, 'tempel_hub_refresh_config') !== false && strpos($ai_view, 'Configuratie vernieuwen') !== false, 'Administrators can refresh the central configuration explicitly');
 ai_check(strpos($ai_view, 'Templeton-regelbeheer') !== false && stripos($ai_view, 'alleen-lezen') !== false, 'Central Templeton status and rules are shown read-only');
+ai_check(strpos($hub, "'/api/tempel/v1/status'") !== false && strpos($hub, "'plugin_version'") !== false, 'Hub status reporting uses the central signed status endpoint');
+ai_check(strpos($hub, "'slug' => 'breeze'") !== false && strpos($hub, 'get_plugins()') !== false && strpos($hub, 'is_plugin_active') !== false, 'Breeze status uses WordPress plugin detection');
+ai_check(strpos($hub, "'installed' => false") !== false && strpos($hub, "'version' => null") !== false, 'Missing Breeze is reported explicitly');
+ai_check(strpos($hub, 'tempel_hub_plugin_detection') !== false && strpos($hub, 'return new WP_Error') !== false, 'Plugin detection failures do not report a false missing state');
+ai_check(strpos($hub, "private const STATUS_INTERVAL = HOUR_IN_SECONDS") !== false && strpos($hub, 'wp_schedule_single_event') !== false, 'Hub status uses one self-rescheduling hourly event');
+ai_check(strpos($hub, "add_action('activated_plugin'") !== false && strpos($hub, "add_action('deactivated_plugin'") !== false && strpos($hub, "add_action('deleted_plugin'") !== false && strpos($hub, "add_action('upgrader_process_complete'") !== false, 'Tracked plugin changes trigger a delayed status refresh');
+ai_check(strpos($hub, "\$code === 429") !== false && strpos($hub, 'retry_after') !== false && strpos($hub, "\$code === 401") !== false, 'Status reporting handles throttling and invalid pairing safely');
+ai_check(strpos($ai_view, 'Status synchroniseren') !== false && strpos($hub, "check_admin_referer('tempel_hub_sync_status')") !== false, 'Administrators can synchronize status with capability and nonce checks');
 ai_check(strpos($class, "OPERATION_DNA = 'dna'") !== false && strpos($class, "OPERATION_OPTIMIZATION = 'optimization'") !== false && strpos($class, "OPERATION_EDITOR_PREFIX = 'editor_'") !== false, 'AI requests use stable documented operation codes');
 ai_check(strpos($class, "['templeton']") === false, 'Central Templeton rules are not duplicated into local prompts');

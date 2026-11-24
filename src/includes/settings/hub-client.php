@@ -14,18 +14,30 @@ final class Hub_Client
     private const AUTO_PAIR_VERSION_OPTION = 'tempel_hub_auto_pair_version';
     private const AUTO_PAIR_ATTEMPT_OPTION = 'tempel_hub_auto_pair_attempt';
     private const AUTO_PAIR_RETRY_INTERVAL = 15 * MINUTE_IN_SECONDS;
+    private const STATUS_HOOK = 'tempel_hub_sync_status';
+    private const STATUS_OPTION = 'tempel_hub_status';
+    private const STATUS_VERSION_OPTION = 'tempel_hub_status_version';
+    private const STATUS_INTERVAL = HOUR_IN_SECONDS;
+    private const STATUS_RETRY_INTERVAL = 15 * MINUTE_IN_SECONDS;
 
     public function __construct()
     {
         add_action('admin_post_tempel_hub_pair', array($this, 'pair'));
         add_action('admin_post_tempel_hub_disconnect', array($this, 'disconnect'));
         add_action('admin_post_tempel_hub_refresh_config', array($this, 'refresh_config'));
+        add_action('admin_post_tempel_hub_sync_status', array($this, 'manual_status_sync'));
         add_action('rest_api_init', array($this, 'register_challenge_route'));
         add_action(self::AUTO_PAIR_HOOK, array($this, 'auto_pair'));
+        add_action(self::STATUS_HOOK, array($this, 'sync_status'));
+        add_action('upgrader_process_complete', array($this, 'plugin_changed'), 20, 2);
+        add_action('activated_plugin', array($this, 'plugin_activated'), 20, 2);
+        add_action('deactivated_plugin', array($this, 'plugin_deactivated'), 20, 2);
+        add_action('deleted_plugin', array($this, 'plugin_deleted'), 20, 2);
 
         // This object is itself created during `init`, so schedule immediately
         // instead of registering another callback on the action already running.
         $this->schedule_auto_pair();
+        $this->schedule_status_reporting();
     }
 
     public static function is_connected(): bool
@@ -141,6 +153,7 @@ final class Hub_Client
         check_admin_referer('tempel_hub_disconnect');
         delete_option(self::OPTION);
         delete_transient('tempel_hub_config');
+        wp_clear_scheduled_hook(self::STATUS_HOOK);
         wp_safe_redirect(add_query_arg('tempel_hub_disconnected', '1', admin_url('admin.php?page=tempel-ai-settings')));
         exit;
     }
@@ -154,6 +167,178 @@ final class Hub_Client
         $status = $config !== array() ? '1' : '0';
         wp_safe_redirect(add_query_arg('tempel_hub_refreshed', $status, admin_url('admin.php?page=tempel-ai-settings')));
         exit;
+    }
+
+    public function manual_status_sync(): void
+    {
+        if (!current_user_can('manage_options')) wp_die(esc_html__('Je hebt geen toestemming om de sitestatus te synchroniseren.', 'tempel-settings'));
+        check_admin_referer('tempel_hub_sync_status');
+        $result = $this->report_status();
+        $status = is_wp_error($result) ? '0' : '1';
+        if (is_wp_error($result)) {
+            $data = $result->get_error_data();
+            $retry_after = is_array($data) ? absint($data['retry_after'] ?? 0) : 0;
+            $this->schedule_status($retry_after > 0 ? $retry_after : self::STATUS_RETRY_INTERVAL, true);
+        } else {
+            $this->schedule_status(self::STATUS_INTERVAL, true);
+        }
+        $args = array('tempel_hub_status_synced' => $status);
+        if (is_wp_error($result)) $args['tempel_hub_status_message'] = $result->get_error_message();
+        wp_safe_redirect(add_query_arg($args, admin_url('admin.php?page=tempel-ai-settings')));
+        exit;
+    }
+
+    public function schedule_status_reporting(): void
+    {
+        if (!self::is_connected()) return;
+        $reported_version = (string) get_option(self::STATUS_VERSION_OPTION, '');
+        $delay = hash_equals($reported_version, TEMPEL_SETTINGS_VERSION) ? self::STATUS_INTERVAL : 60;
+        $this->schedule_status($delay);
+    }
+
+    public function sync_status(): void
+    {
+        $result = $this->report_status();
+        if (!is_wp_error($result)) {
+            $this->schedule_status(self::STATUS_INTERVAL, true);
+            return;
+        }
+        $data = $result->get_error_data();
+        $retry_after = is_array($data) ? absint($data['retry_after'] ?? 0) : 0;
+        $this->schedule_status($retry_after > 0 ? $retry_after : self::STATUS_RETRY_INTERVAL, true);
+    }
+
+    /** @return true|WP_Error */
+    public function report_status()
+    {
+        if (!self::is_connected()) return new WP_Error('tempel_hub_not_connected', __('Deze website is niet gekoppeld aan Tempel Hub.', 'tempel-settings'));
+        $breeze = $this->detect_breeze();
+        if (is_wp_error($breeze)) return $breeze;
+        $payload = array(
+            'plugin_version' => substr((string) TEMPEL_SETTINGS_VERSION, 0, 32),
+            'wordpress_version' => substr((string) get_bloginfo('version'), 0, 32),
+            'php_version' => substr((string) PHP_VERSION, 0, 32),
+            'plugins' => array($breeze),
+        );
+        $body = wp_json_encode($payload);
+        if (!is_string($body)) return new WP_Error('tempel_hub_status_json', __('De sitestatus kon niet worden voorbereid.', 'tempel-settings'));
+        $response = self::signed_request('POST', '/api/tempel/v1/status', $body, 20);
+        if (is_wp_error($response)) {
+            $this->store_status_result(false, $response->get_error_message());
+            return $response;
+        }
+        $code = wp_remote_retrieve_response_code($response);
+        $response_body = json_decode(wp_remote_retrieve_body($response), true);
+        if ($code === 200 && is_array($response_body) && !empty($response_body['received'])) {
+            update_option(self::STATUS_VERSION_OPTION, TEMPEL_SETTINGS_VERSION, false);
+            $this->store_status_result(true, '');
+            return true;
+        }
+        if ($code === 401) $message = __('De Hub-koppeling moet worden gecontroleerd.', 'tempel-settings');
+        elseif ($code === 422) $message = __('De Hub heeft de sitestatus afgekeurd.', 'tempel-settings');
+        elseif ($code === 409) $message = __('De statusmelding wordt met een nieuwe beveiligingscode opnieuw geprobeerd.', 'tempel-settings');
+        elseif ($code === 429) $message = __('De Hub is tijdelijk druk; de statusmelding wordt later opnieuw geprobeerd.', 'tempel-settings');
+        else $message = __('De sitestatus kon niet naar Tempel Hub worden verstuurd.', 'tempel-settings');
+        $retry_after = $code === 429 ? $this->retry_after($response) : 0;
+        $this->store_status_result(false, $message, $code);
+        return new WP_Error('tempel_hub_status_http', $message, array('status' => $code, 'retry_after' => $retry_after));
+    }
+
+    /** @return array{slug:string,installed:bool,active:bool,version:?string}|WP_Error */
+    private function detect_breeze()
+    {
+        if (!function_exists('get_plugins') || !function_exists('is_plugin_active')) {
+            $plugin_functions = ABSPATH . 'wp-admin/includes/plugin.php';
+            if (!is_readable($plugin_functions)) return new WP_Error('tempel_hub_plugin_detection', __('Pluginstatus kon niet betrouwbaar worden gelezen.', 'tempel-settings'));
+            require_once $plugin_functions;
+        }
+        if (!function_exists('get_plugins') || !function_exists('is_plugin_active')) return new WP_Error('tempel_hub_plugin_detection', __('Pluginstatus kon niet betrouwbaar worden gelezen.', 'tempel-settings'));
+        try {
+            $plugins = get_plugins();
+        } catch (\Throwable $exception) {
+            return new WP_Error('tempel_hub_plugin_detection', __('Pluginstatus kon niet betrouwbaar worden gelezen.', 'tempel-settings'));
+        }
+        if (!is_array($plugins)) return new WP_Error('tempel_hub_plugin_detection', __('Pluginstatus kon niet betrouwbaar worden gelezen.', 'tempel-settings'));
+        foreach ($plugins as $plugin_file => $headers) {
+            $directory = strtolower((string) dirname((string) $plugin_file));
+            $basename = strtolower((string) basename((string) $plugin_file, '.php'));
+            if ($directory !== 'breeze' && $basename !== 'breeze') continue;
+            $version = sanitize_text_field((string) ($headers['Version'] ?? ''));
+            return array('slug' => 'breeze', 'installed' => true, 'active' => is_plugin_active((string) $plugin_file), 'version' => $version !== '' ? substr($version, 0, 32) : null);
+        }
+        return array('slug' => 'breeze', 'installed' => false, 'active' => false, 'version' => null);
+    }
+
+    /** @param array<string, mixed> $hook_extra */
+    public function plugin_changed($upgrader, array $hook_extra): void
+    {
+        if (($hook_extra['type'] ?? '') !== 'plugin') return;
+        if (($hook_extra['action'] ?? '') === 'install') {
+            $this->schedule_status(60, true);
+            return;
+        }
+        $files = array_merge((array) ($hook_extra['plugins'] ?? array()), (array) ($hook_extra['plugin'] ?? array()));
+        foreach ($files as $file) {
+            if ($this->is_tracked_plugin((string) $file)) {
+                $this->schedule_status(60, true);
+                return;
+            }
+        }
+    }
+
+    public function plugin_activated(string $plugin, bool $network_wide = false): void
+    {
+        if ($this->is_tracked_plugin($plugin)) $this->schedule_status(60, true);
+    }
+
+    public function plugin_deactivated(string $plugin, bool $network_wide = false): void
+    {
+        if ($this->is_tracked_plugin($plugin)) $this->schedule_status(60, true);
+    }
+
+    public function plugin_deleted(string $plugin, bool $deleted): void
+    {
+        if ($deleted && $this->is_tracked_plugin($plugin)) $this->schedule_status(60, true);
+    }
+
+    private function is_tracked_plugin(string $plugin): bool
+    {
+        $plugin = strtolower(trim($plugin));
+        return $plugin === strtolower((string) TEMPEL_SETTINGS_BASENAME)
+            || str_starts_with($plugin, 'breeze/')
+            || basename($plugin) === 'breeze.php';
+    }
+
+    private function schedule_status(int $delay, bool $replace = false): void
+    {
+        if (!self::is_connected()) return;
+        $timestamp = time() + max(1, $delay);
+        $scheduled = wp_next_scheduled(self::STATUS_HOOK);
+        if ($scheduled && (!$replace || $scheduled <= $timestamp)) return;
+        if ($scheduled) wp_unschedule_event($scheduled, self::STATUS_HOOK);
+        wp_schedule_single_event($timestamp, self::STATUS_HOOK);
+    }
+
+    private function store_status_result(bool $success, string $message, int $http_code = 0): void
+    {
+        update_option(self::STATUS_OPTION, array('success' => $success, 'message' => sanitize_text_field($message), 'http_code' => absint($http_code), 'attempted_at' => time()), false);
+    }
+
+    private function retry_after($response): int
+    {
+        $header = trim((string) wp_remote_retrieve_header($response, 'retry-after'));
+        if ($header === '') return 0;
+        if (ctype_digit($header)) return min(DAY_IN_SECONDS, max(60, (int) $header));
+        $timestamp = strtotime($header);
+        return $timestamp ? min(DAY_IN_SECONDS, max(60, $timestamp - time())) : 0;
+    }
+
+    /** @return array{success:bool,message:string,http_code:int,attempted_at:int} */
+    public static function status_result(): array
+    {
+        $status = get_option(self::STATUS_OPTION, array());
+        $status = is_array($status) ? $status : array();
+        return array('success' => (bool) ($status['success'] ?? false), 'message' => sanitize_text_field((string) ($status['message'] ?? '')), 'http_code' => absint($status['http_code'] ?? 0), 'attempted_at' => absint($status['attempted_at'] ?? 0));
     }
 
     /** @param array<string, mixed> $request */
@@ -233,6 +418,7 @@ final class Hub_Client
     {
         update_option(self::OPTION, array('hub_url' => $hub_url, 'site_id' => sanitize_text_field((string) $body['site_id']), 'site_secret' => SecretStore::encrypt((string) $body['site_secret']), 'connected_at' => time(), 'config' => is_array($body['config'] ?? null) ? $body['config'] : array()), false);
         if (is_array($body['config'] ?? null)) set_transient('tempel_hub_config', $body['config'], 5 * MINUTE_IN_SECONDS);
+        $this->schedule_status(1, true);
     }
 
     private static function store_config(array $config): void
