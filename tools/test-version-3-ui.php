@@ -16,12 +16,13 @@ $components = file_get_contents($root . '/dist/css/admin-components.css');
 $content_workflow = file_get_contents($root . '/src/views/partials/content-workflow.php');
 $dashboard_audit = file_get_contents($root . '/src/includes/settings/dashboard-audit.php');
 
-check(strpos($plugin, "TEMPEL_SETTINGS_VERSION', '4.10.0") !== false, 'Plugin runtime version is 4.10.0');
+check(strpos($plugin, "TEMPEL_SETTINGS_VERSION', '4.10.1") !== false, 'Plugin runtime version is 4.10.1');
 check(file_exists($root . '/src/views/overview-settings.php'), 'Overview page exists');
 check(substr_count($content_workflow, "'inventory'") > 0 && substr_count($content_workflow, "'dna'") > 0 && substr_count($content_workflow, "'optimization'") > 0, 'Content tools share one three-step workflow');
 check(strpos($content_workflow, 'Content_Inventory::selected') !== false && strpos($content_workflow, 'AI_DNA::reviewed_key') !== false, 'Content workflow reports live source and DNA readiness');
 check(strpos($components, '.tempel-content-workflow__step.is-current') !== false && strpos($components, '.tempel-content-next-step') !== false, 'Content workflow has consistent navigation and next-step styling');
-check(strpos($dashboard_audit, 'missing_meta') !== false && strpos($dashboard_audit, 'dna_reviewed') !== false && strpos($dashboard_audit, 'security_on') !== false && strpos($dashboard_audit, 'backup_ok') !== false, 'Templeton dashboard combines content, SEO, DNA, security and backup signals');
+check(strpos($dashboard_audit, 'missing_meta') !== false && strpos($dashboard_audit, 'dna_reviewed') !== false, 'Templeton dashboard combines content, SEO and DNA signals');
+check(strpos($dashboard_audit, 'security_on') === false && strpos($dashboard_audit, 'backup_ok') === false && strpos($dashboard_audit, 'Status_Monitor') === false, 'Operational security and backup signals stay outside the content dashboard');
 check(strpos($dashboard_audit, 'OpenAI') === false && strpos($dashboard_audit, 'AI_Assistant') === false, 'Dashboard snapshot spends no AI tokens');
 check(strpos($components, '.tempel-insight-layout') !== false && strpos(file_get_contents($root . '/src/views/overview-settings.php'), 'Waar kun je nu verbeteren?') !== false, 'Dashboard presents a distinct prioritized cockpit');
 check(strpos(file_get_contents($root . '/src/views/overview-settings.php'), 'Veelgebruikte acties') === false, 'Overview omits the redundant quick actions card');

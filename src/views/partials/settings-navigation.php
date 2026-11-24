@@ -30,7 +30,7 @@ function settings_navigation()
 function menu_loop($pages)
 {
     $groups = array(
-        __('Templeton', 'tempel-settings') => array('tempel-settings', 'tempel-content-inventory', 'tempel-dna-settings', 'tempel-optimization-settings'),
+        __('Templeton', 'tempel-settings') => array('tempel-settings', 'tempel-content-inventory', 'tempel-dna-settings'),
         __('Instellingen', 'tempel-settings') => array('tempel-general-settings', 'tempel-widget-settings', 'tempel-gform-address-settings', 'tempel-performance-settings', 'tempel-mail-settings', 'tempel-ai-settings'),
         __('Gereedschap', 'tempel-settings') => array('tempel-backup-settings', 'tempel-stager-settings', 'tempel-status-settings'),
     );

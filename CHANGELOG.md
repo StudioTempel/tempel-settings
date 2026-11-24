@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.10.1
+- Houdt het Templeton-overzicht gericht op content, vindbaarheid en bedrijfs-DNA; operationele beveiligings- en back-upmeldingen blijven onder Status & logboek.
+- Hernoemt Contentinventaris in de gebruikersinterface naar Inhoud website.
+
 ## 4.10.0 — 2026-11-24
 
 - Verbindt Contentinventaris, DNA en Optimalisatie tot één herkenbare contentworkflow.

@@ -20,5 +20,5 @@ inventory_check(strpos($inventory, 'acf_get_field_groups') !== false && strpos($
 inventory_check(strpos($inventory, "'flexible_content'") !== false && strpos($inventory, "['layouts']") !== false && strpos($inventory, "['acf_fc_layout']") !== false, 'Flexible Content layouts and their nested fields are inventoried explicitly');
 inventory_check(strpos($inventory, 'is_sensitive') !== false && strpos($inventory, 'password|passwd|secret|token') !== false, 'Sensitive field names remain excluded');
 inventory_check(strpos($inventory, 'Yoast SEO') !== false && strpos($inventory, 'Rank Math') !== false && strpos($inventory, 'SEOPress') !== false, 'Common SEO providers are inventoried');
-inventory_check(strpos($view, 'Contentinventaris') !== false && strpos($view, 'tempel-content-summary') !== false, 'Inventory page shows a clear source summary');
+inventory_check(strpos($view, 'Inhoud website') !== false && strpos($view, 'tempel-content-summary') !== false, 'Inventory page shows a clear source summary');
 inventory_check(strpos($assistant, 'Content_Inventory::enabled_post_types') !== false && strpos($assistant, 'Content_Inventory::seo_text_for_post') !== false, 'DNA research obeys content inventory selections');

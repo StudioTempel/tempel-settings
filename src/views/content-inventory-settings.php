@@ -18,7 +18,7 @@ final class Content_Inventory_Settings extends Page
         <div class="tmpl_settings__wrap"><div class="tmpl_settings__page" id="tmpl_content_inventory"><div class="tmpl_settings__inner">
             <?php settings_navigation(); ?>
             <main class="settings__body"><div class="body__inner tempel-ui-page">
-                <header class="tempel-ui-page-header"><div><h1><?php esc_html_e('Contentinventaris', 'tempel-settings'); ?></h1><p><?php esc_html_e('Bepaal welke openbare content en metadata Templeton mag gebruiken voor analyses en teksten.', 'tempel-settings'); ?></p></div></header>
+                <header class="tempel-ui-page-header"><div><h1><?php esc_html_e('Inhoud website', 'tempel-settings'); ?></h1><p><?php esc_html_e('Bepaal welke openbare content en metadata Templeton mag gebruiken voor analyses en teksten.', 'tempel-settings'); ?></p></div></header>
 
                 <?php content_workflow('inventory'); ?>
 

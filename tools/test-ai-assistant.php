@@ -16,6 +16,7 @@ $dna_view = file_get_contents($root . '/src/views/dna-settings.php');
 $dna_script = file_get_contents($root . '/dist/js/ai-dna.js');
 $inventory = file_get_contents($root . '/src/includes/settings/content-inventory.php');
 $optimization_view = file_get_contents($root . '/src/views/optimization-settings.php');
+$overview_view = file_get_contents($root . '/src/views/overview-settings.php');
 $optimization_script = file_get_contents($root . '/dist/js/ai-optimization.js');
 $hub = file_get_contents($root . '/src/includes/settings/hub-client.php');
 $ai_view = file_get_contents($root . '/src/views/ai-settings.php');
@@ -89,7 +90,7 @@ ai_check(strpos($dna_script, 'autoSize') !== false && strpos($dna_script, "addEv
 ai_check(strpos($dna_view, 'tempel-dna-merge-mode') !== false && strpos($dna_view, 'Aanvullen') !== false && strpos($dna_view, 'Nieuw voorstel maken') !== false, 'DNA proposals can augment or overwrite existing data');
 ai_check(strpos($dna_view, 'tempel-dna-update-toggle') !== false && strpos($dna_view, 'Wat is er gewijzigd?') !== false, 'Individual DNA sections expose a focused update flow');
 ai_check(strpos($class, 'valid_dna_focus_key') !== false && strpos($class, 'Kopieer alle andere bestaande DNA-velden exact') !== false, 'Focused DNA updates are restricted to known sections');
-ai_check(strpos($admin, "'tempel-optimization-settings'") !== false, 'Optimization has a separate Tempel page');
+ai_check(strpos($overview_view, 'tempel-page-scan') !== false && strpos($overview_view, 'tempel-optimization-start') !== false, 'Optimization is integrated into the Templeton overview');
 ai_check(strpos($class, "private const OPTIMIZATION_START_ROUTE = '/ai/optimization/start'") !== false && strpos($class, 'can_start_optimization') !== false, 'Optimization starts through a protected REST route');
 ai_check(strpos($class, "tempel_process_ai_optimization_job") !== false && strpos($class, 'process_optimization_job') !== false, 'Optimization runs as a background job');
 ai_check(strpos($class, 'Content_Inventory::acf_text_for_post') !== false && strpos($class, 'Content_Inventory::seo_text_for_post') !== false && strpos($class, 'AI_DNA::context') !== false, 'Optimization includes selected ACF, SEO data and company DNA');

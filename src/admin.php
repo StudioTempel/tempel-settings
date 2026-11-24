@@ -53,7 +53,6 @@ if (!class_exists('Admin')) {
             // Hook the admin pages
             $this->load_pages();
             add_action('admin_menu', array($this, 'move_tempel_menu_to_bottom'), PHP_INT_MAX);
-            add_action('admin_menu', array($this, 'simplify_submenu'), PHP_INT_MAX);
             add_action('admin_head', array($this, 'hide_detailed_submenu_items'));
             
             // Load widgets
@@ -87,24 +86,6 @@ if (!class_exists('Admin')) {
                 $menu[] = $item;
                 break;
             }
-        }
-
-        /** Keep the WordPress menu calm; detailed screens remain available in the plugin navigation. */
-        public function simplify_submenu(): void
-        {
-            global $submenu;
-            if (empty($submenu['tempel-settings']) || !is_array($submenu['tempel-settings'])) {
-                return;
-            }
-
-            foreach ($submenu['tempel-settings'] as &$item) {
-                if (($item[2] ?? '') === 'tempel-backup-settings') {
-                    $item[0] = __('Gereedschap', 'tempel-settings');
-                } elseif (($item[2] ?? '') === 'tempel-status-settings') {
-                    $item[0] = __('Logboek', 'tempel-settings');
-                }
-            }
-            unset($item);
         }
 
         /**
@@ -284,14 +265,14 @@ if (!class_exists('Admin')) {
                 __('Instellingen', 'tempel-settings'),
                 'tempel-general-settings',
                 $this->get_menu_icon(),
-                1,
+                3,
                 'tempel-settings',
                 true
             );
 
             $this->pages['tempel-content-inventory'] = new Content_Inventory_Settings(
-                __('Contentinventaris', 'tempel-settings'),
-                __('Contentinventaris', 'tempel-settings'),
+                __('Inhoud website', 'tempel-settings'),
+                __('Inhoud website', 'tempel-settings'),
                 'tempel-content-inventory',
                 $this->get_menu_icon(),
                 1,
@@ -311,17 +292,6 @@ if (!class_exists('Admin')) {
                 'edit_pages'
             );
 
-            $this->pages['tempel-optimization-settings'] = new Optimization_Settings(
-                __('Optimalisatie', 'tempel-settings'),
-                __('Optimalisatie', 'tempel-settings'),
-                'tempel-optimization-settings',
-                $this->get_menu_icon(),
-                3,
-                'tempel-settings',
-                true,
-                'edit_pages'
-            );
-            
             $this->pages['tempel-widget-settings'] = new Widget_Settings(
                 __('Widgets', 'tempel-settings'),
                 __('Widgets', 'tempel-settings'),
@@ -387,7 +357,7 @@ if (!class_exists('Admin')) {
                 __('Status & logboek', 'tempel-settings'),
                 'tempel-status-settings',
                 $this->get_menu_icon(),
-                7,
+                20,
                 'tempel-settings',
                 true
             );
@@ -397,7 +367,7 @@ if (!class_exists('Admin')) {
                 __('Back-ups', 'tempel-settings'),
                 'tempel-backup-settings',
                 $this->get_menu_icon(),
-                8,
+                21,
                 'tempel-settings',
                 true
             );
@@ -910,7 +880,7 @@ if (!class_exists('Admin')) {
                         'groups' => AI_DNA::groups(),
                     ));
                 }
-                if ($current_page === 'tempel-optimization-settings') {
+                if (in_array($current_page, array('tempel-settings', 'tempel-optimization-settings'), true)) {
                     wp_enqueue_script('tempel-ai-optimization', TEMPEL_SETTINGS_ASSET_URL . 'js/ai-optimization.js', array('wp-api-fetch'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/ai-optimization.js'), true);
                     wp_localize_script('tempel-ai-optimization', 'tempelOptimization', array(
                         'startPath' => '/tempel/v1/ai/optimization/start',

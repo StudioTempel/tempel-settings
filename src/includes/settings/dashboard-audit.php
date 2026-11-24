@@ -55,19 +55,10 @@ final class Dashboard_Audit
         $dna_filled = count(array_filter($dna_keys, static fn(string $key): bool => trim((string) ($dna[$key] ?? '')) !== ''));
         $dna_reviewed = count(array_filter($dna_keys, static fn(string $key): bool => trim((string) ($dna[$key] ?? '')) !== '' && !empty($dna[AI_DNA::reviewed_key($key)])));
 
-        $settings = get_option('tmpl_settings', array());
-        $settings = is_array($settings) ? $settings : array();
-        $security_on = ($settings['security_lock'] ?? '') === 'on';
-        $backup = Dropbox_Backup::status();
-        $backup_ok = ($backup['state'] ?? '') === 'success';
-        $monitor = Status_Monitor::get_status();
-        $performance_ok = ($monitor['status'] ?? '') === 'success';
-
         $scores = array(
             'content' => self::ratio_score($content_total, $thin + $without_links),
             'findability' => $seo_fields ? self::ratio_score($content_total, $missing_meta) : 0,
             'dna' => $dna_total > 0 ? (int) round((($dna_filled / $dna_total) * 70) + (($dna_reviewed / $dna_total) * 30)) : 0,
-            'technology' => (int) (($security_on ? 40 : 0) + ($backup_ok ? 35 : 0) + ($performance_ok ? 25 : 0)),
         );
 
         $opportunities = array();
@@ -75,13 +66,9 @@ final class Dashboard_Audit
         if (!$seo_fields) $opportunities[] = self::opportunity('findability', 88, __('Geen SEO-bron actief', 'tempel-settings'), __('Templeton kan titels en metabeschrijvingen nog niet betrouwbaar inventariseren.', 'tempel-settings'), __('Bronnen beheren', 'tempel-settings'), admin_url('admin.php?page=tempel-content-inventory'));
         if ($dna_filled < $dna_total) $opportunities[] = self::opportunity('dna', 86, __('Bedrijfs-DNA is nog niet compleet', 'tempel-settings'), sprintf(__('%1$d van %2$d onderdelen zijn ingevuld.', 'tempel-settings'), $dna_filled, $dna_total), __('DNA aanvullen', 'tempel-settings'), admin_url('admin.php?page=tempel-dna-settings'));
         elseif ($dna_reviewed < $dna_total) $opportunities[] = self::opportunity('dna', 72, __('Controleer het gegenereerde DNA', 'tempel-settings'), sprintf(__('%1$d van %2$d antwoorden zijn door een mens gecontroleerd.', 'tempel-settings'), $dna_reviewed, $dna_total), __('DNA controleren', 'tempel-settings'), admin_url('admin.php?page=tempel-dna-settings'));
-        if ($thin > 0) $opportunities[] = self::opportunity('content', 68, __('Dunne of lege inhoud', 'tempel-settings'), sprintf(_n('%d recent onderdeel bevat erg weinig gewone paginatekst.', '%d recente onderdelen bevatten erg weinig gewone paginatekst.', $thin, 'tempel-settings'), $thin), __('Pagina optimaliseren', 'tempel-settings'), admin_url('admin.php?page=tempel-optimization-settings'));
-        if ($without_links > 0) $opportunities[] = self::opportunity('content', 60, __('Weinig zichtbare interne routes', 'tempel-settings'), sprintf(_n('%d recent onderdeel bevat geen gewone interne of externe tekstlink.', '%d recente onderdelen bevatten geen gewone interne of externe tekstlink.', $without_links, 'tempel-settings'), $without_links), __('Pagina optimaliseren', 'tempel-settings'), admin_url('admin.php?page=tempel-optimization-settings'));
+        if ($thin > 0) $opportunities[] = self::opportunity('content', 68, __('Dunne of lege inhoud', 'tempel-settings'), sprintf(_n('%d recent onderdeel bevat erg weinig gewone paginatekst.', '%d recente onderdelen bevatten erg weinig gewone paginatekst.', $thin, 'tempel-settings'), $thin), __('Pagina bekijken', 'tempel-settings'), admin_url('admin.php?page=tempel-settings#tempel-page-scan'));
+        if ($without_links > 0) $opportunities[] = self::opportunity('content', 60, __('Weinig zichtbare interne routes', 'tempel-settings'), sprintf(_n('%d recent onderdeel bevat geen gewone interne of externe tekstlink.', '%d recente onderdelen bevatten geen gewone interne of externe tekstlink.', $without_links, 'tempel-settings'), $without_links), __('Pagina bekijken', 'tempel-settings'), admin_url('admin.php?page=tempel-settings#tempel-page-scan'));
         if ($stale > 0) $opportunities[] = self::opportunity('content', 55, __('Controleer oudere inhoud', 'tempel-settings'), sprintf(_n('%d onderdeel is langer dan een jaar niet bijgewerkt.', '%d onderdelen zijn langer dan een jaar niet bijgewerkt.', $stale, 'tempel-settings'), $stale), __('Content bekijken', 'tempel-settings'), admin_url('edit.php?post_status=publish'));
-        if (!$security_on) $opportunities[] = self::opportunity('technology', 95, __('Beveiligingsblokkade staat uit', 'tempel-settings'), __('Plugininstallaties en nieuwe beheerders zijn momenteel niet door Tempel geblokkeerd.', 'tempel-settings'), __('Instellingen openen', 'tempel-settings'), current_user_can('manage_options') ? admin_url('admin.php?page=tempel-general-settings') : '');
-        if (!$backup_ok) $opportunities[] = self::opportunity('technology', 92, __('Back-up verdient aandacht', 'tempel-settings'), (string) ($backup['message'] ?? __('Er is nog geen geslaagde externe back-up geregistreerd.', 'tempel-settings')), __('Back-ups bekijken', 'tempel-settings'), current_user_can('manage_options') ? admin_url('admin.php?page=tempel-backup-settings') : '');
-        if (!$performance_ok) $opportunities[] = self::opportunity('technology', 65, __('Technische controle heeft aandacht nodig', 'tempel-settings'), (string) ($monitor['message'] ?? __('Voer een nieuwe websitecontrole uit.', 'tempel-settings')), __('Status bekijken', 'tempel-settings'), current_user_can('manage_options') ? admin_url('admin.php?page=tempel-status-settings') : '');
-
         usort($opportunities, static fn(array $a, array $b): int => $b['priority'] <=> $a['priority']);
 
         return array(
