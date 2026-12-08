@@ -727,7 +727,6 @@ final class AI_Assistant
                 'postId' => get_the_ID(),
                 'maxInputChars' => (int) ($this->settings()['max_input_chars'] ?? 12000),
                 'actions' => $this->actions(),
-                'quickActions' => self::QUICK_EDITOR_ACTIONS,
                 'acfEditorEnabled' => ($this->settings()['acf_editor_enabled'] ?? '') === 'on',
             )
         );

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.21.16
+
+- Het AI-schrijfpaneel kiest automatisch de context op basis van de gekozen schrijfactie.
+
 ## 4.21.15
 
 - Het AI-schrijfpaneel groepeert opdrachten onder Snel en Uitgebreid. Snelle tekstbewerking gebruikt een compacte prompt.

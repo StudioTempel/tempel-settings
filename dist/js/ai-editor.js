@@ -132,7 +132,7 @@
         var source = document.getElementById('tempel-ai-source');
         source.value = selection.text || '';
         fitTextarea(source);
-        setActionGroup(selection.text ? 'fast' : 'extended', selection.text ? 'shorten' : 'generate');
+        document.getElementById('tempel-ai-action').value = selection.text ? 'rewrite' : 'generate';
         document.getElementById('tempel-ai-preview').hidden = true;
         document.getElementById('tempel-ai-result').innerHTML = '';
         document.getElementById('tempel-ai-apply').disabled = true;
@@ -321,24 +321,6 @@
         setStatus('Het oorspronkelijke veld bestaat niet meer. Kies het veld opnieuw.', 'error');
     }
 
-    function setActionGroup(group, preferredAction) {
-        var select = document.getElementById('tempel-ai-action');
-        var current = preferredAction || select.value;
-        var quickActions = tempelAI.quickActions || [];
-        select.replaceChildren();
-        Object.keys(tempelAI.actions).forEach(function (key) {
-            if (quickActions.includes(key) === (group === 'fast')) {
-                select.add(new Option(tempelAI.actions[key], key));
-            }
-        });
-        if (Array.from(select.options).some(function (option) { return option.value === current; })) {
-            select.value = current;
-        }
-        document.querySelectorAll('#tempel-ai-panel [data-action-group]').forEach(function (button) {
-            button.setAttribute('aria-pressed', String(button.dataset.actionGroup === group));
-        });
-    }
-
     function build() {
         var launcher = document.createElement('button');
         launcher.type = 'button';
@@ -353,18 +335,17 @@
         panel.hidden = true;
         panel.setAttribute('aria-label', 'Tempel Studio');
         panel.innerHTML = '<header><div><h2>Tempel Studio</h2><p id="tempel-ai-target" class="tempel-ai-target">Nog geen veld gekozen</p></div><button type="button" id="tempel-ai-close" aria-label="Sluiten">×</button></header>' +
-            '<div class="tempel-ai-action-groups" role="group" aria-label="Soort opdracht"><button type="button" data-action-group="fast" aria-pressed="false">Snel</button><button type="button" data-action-group="extended" aria-pressed="false">Uitgebreid</button></div>' +
             '<div class="tempel-ai-field"><label for="tempel-ai-action">Wat wil je doen?</label><select id="tempel-ai-action"></select></div>' +
             '<div class="tempel-ai-field"><label for="tempel-ai-instruction">Opdracht</label><textarea id="tempel-ai-instruction" rows="1" placeholder="Bijvoorbeeld: maak dit korter en concreter"></textarea></div>' +
             '<div class="tempel-ai-field"><div class="tempel-ai-label-row"><label for="tempel-ai-source">Origineel</label><button type="button" id="tempel-ai-selection">Veld opnieuw lezen</button></div><textarea id="tempel-ai-source" rows="1"></textarea></div>' +
             '<button type="button" class="button button-primary" id="tempel-ai-generate">Maak voorstel</button><p id="tempel-ai-status" class="tempel-ai-status" aria-live="polite"></p>' +
             '<div id="tempel-ai-preview" hidden><div class="tempel-ai-field"><label id="tempel-ai-preview-label">Voorstel</label><div id="tempel-ai-result" class="tempel-ai-result" contenteditable="true" role="textbox" aria-labelledby="tempel-ai-preview-label" aria-multiline="true"></div></div><button type="button" class="button" id="tempel-ai-apply" disabled>In veld plaatsen</button></div>';
         document.body.appendChild(launcher);
-        document.body.appendChild(panel);
-        setActionGroup('extended', 'generate');
-        panel.querySelectorAll('[data-action-group]').forEach(function (button) {
-            button.addEventListener('click', function () { setActionGroup(button.dataset.actionGroup); });
+        var actionSelect = panel.querySelector('#tempel-ai-action');
+        Object.keys(tempelAI.actions).forEach(function (key) {
+            actionSelect.add(new Option(tempelAI.actions[key], key));
         });
+        document.body.appendChild(panel);
         // WordPress localizes top-level booleans as "1" or an empty string.
         if (tempelAI.acfEditorEnabled === '1' || tempelAI.acfEditorEnabled === true) {
             bindAcfEditors();
