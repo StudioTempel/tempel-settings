@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.21.18
+
+- De gele AI-knop bij ACF-repeaters staat los van de knop om een rij toe te voegen. Bestaande teksten uit de repeater helpen om passende aanvullingen te genereren.
+
 ## 4.21.17
 
 - ACF-repeaters kunnen tot vijf bewerkbare rijen per AI-opdracht voorstellen.

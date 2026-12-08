@@ -74,6 +74,7 @@ final class AI_Assistant
                         'default' => array(),
                     ),
                     'repeater_count' => array('type' => 'integer', 'minimum' => 1, 'maximum' => 5, 'default' => 1),
+                    'repeater_examples' => array('type' => 'string', 'maxLength' => 1800, 'default' => ''),
                 ),
             )
         );
@@ -634,6 +635,10 @@ final class AI_Assistant
                 return new WP_Error('tempel_ai_repeater_empty', __('Voeg een opdracht en minimaal één tekstveld toe.', 'tempel-settings'), array('status' => 400));
             }
             $text = "Aantal rijen: " . $row_count . "\nVelden in vaste volgorde: " . wp_json_encode($fields);
+            $examples = sanitize_textarea_field((string) $request->get_param('repeater_examples'));
+            if ($examples !== '') {
+                $text .= "\nBestaande rijen ter referentie: " . $examples;
+            }
         }
         $format = $request->get_param('format') === 'html' ? 'html' : 'text';
         $html = $format === 'html' ? trim(wp_kses_post((string) $request->get_param('html'))) : '';
@@ -660,7 +665,7 @@ final class AI_Assistant
         $quick = in_array($action, self::QUICK_EDITOR_ACTIONS, true);
         $post = $quick ? null : get_post(absint($request->get_param('post_id')));
         $prompt = $this->build_prompt($repeater ? 'Nieuwe ACF-repeaterrijen schrijven' : $actions[$action], $text, $instruction, $post, $format, $html, !$quick);
-        $repeater_instructions = 'Schrijf nieuwe rijen op basis van de opdracht en het bedrijfs-DNA. Verzin geen feiten. Geef uitsluitend een JSON-array van rijen. Elke rij is een array met precies één tekstwaarde per opgegeven veld, in dezelfde volgorde. Gebruik platte tekst en geef het gevraagde aantal rijen terug.';
+        $repeater_instructions = 'Schrijf nieuwe rijen op basis van de opdracht en het bedrijfs-DNA. Gebruik bestaande rijen alleen als referentie voor toon, lengte en inhoud. Stel aanvullingen voor zonder dezelfde punten opnieuw te noemen en zonder nieuwe feiten te verzinnen. Geef uitsluitend een JSON-array van rijen. Elke rij is een array met precies één tekstwaarde per opgegeven veld, in dezelfde volgorde. Gebruik platte tekst en geef het gevraagde aantal rijen terug.';
         $response = $this->openai_request(array(
             'model' => (string) ($settings['model'] ?? 'gpt-6.1-terra'),
             'store' => false,

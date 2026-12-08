@@ -195,6 +195,30 @@
         });
     }
 
+    var repeaterRowSelector = ':scope > table > tbody > .acf-row:not(.acf-clone):not(.-removed)';
+
+    function repeaterExamples(repeater, fields) {
+        var examples = [];
+        for (var row of repeater.querySelectorAll(repeaterRowSelector)) {
+            if (row.hidden || row.classList.contains('acf-deleted')) continue;
+            var values = new Map();
+            repeaterTextFields(row).forEach(function (field) {
+                var target = targetFromAcfField(field);
+                if (!target) return;
+                var value = target.type === 'acf-wysiwyg' ? tinymce.get(target.editorId).getContent() : target.element.value;
+                if (field.classList.contains('acf-field-wysiwyg')) value = plainText(value);
+                values.set(field.dataset.key, Array.from(value.trim()).slice(0, 180).join(''));
+            });
+            var example = fields.map(function (field) { return values.get(field.key) || ''; });
+            if (!example.some(Boolean)) continue;
+            var candidate = JSON.stringify(examples.concat([example]));
+            if (Array.from(candidate).length > 1800) break;
+            examples.push(example);
+            if (examples.length === 8) break;
+        }
+        return examples.length ? JSON.stringify(examples) : '';
+    }
+
     function openRepeaterDialog(repeater, addRow, fields) {
         var dialog = document.createElement('dialog');
         dialog.className = 'tempel-ai-panel tempel-ai-repeater-dialog';
@@ -223,7 +247,8 @@
                 action: 'generate_repeater_rows',
                 instruction: instruction,
                 repeater_fields: fields.map(function (field) { return field.label; }),
-                repeater_count: Number(form.querySelector('select').value)
+                repeater_count: Number(form.querySelector('select').value),
+                repeater_examples: repeaterExamples(repeater, fields)
             } }).then(function (response) {
                 proposals.replaceChildren();
                 response.rows.forEach(function (values, index) {
@@ -266,11 +291,10 @@
                 status.textContent = 'Deze repeater is verwijderd.';
                 return;
             }
-            var rowSelector = ':scope > table > tbody > .acf-row:not(.acf-clone)';
             for (var proposal of Array.from(proposals.children)) {
-                var oldRows = new Set(repeater.querySelectorAll(rowSelector));
+                var oldRows = new Set(repeater.querySelectorAll(repeaterRowSelector));
                 addRow.click();
-                var row = Array.from(repeater.querySelectorAll(rowSelector)).find(function (item) { return !oldRows.has(item); });
+                var row = Array.from(repeater.querySelectorAll(repeaterRowSelector)).find(function (item) { return !oldRows.has(item); });
                 if (!row) {
                     status.textContent = 'De repeater kan geen extra rijen toevoegen. De resterende voorstellen staan hieronder.';
                     return;
@@ -312,8 +336,9 @@
             if (!schema.length) return;
             var button = document.createElement('button');
             button.type = 'button';
-            button.className = 'button tempel-ai-repeater-button';
-            button.textContent = '✦ Genereer rijen';
+            button.className = 'tempel-ai-inline-button tempel-ai-repeater-button';
+            button.setAttribute('aria-label', 'Genereer rijen met AI');
+            button.innerHTML = '<span aria-hidden="true">✦</span> AI';
             button.addEventListener('click', function () { openRepeaterDialog(repeater, addRow, schema); });
             addRow.after(button);
         });
