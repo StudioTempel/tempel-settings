@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.21.14
+
+- Het AI-schrijfpaneel is compacter, heeft meegroeiende tekstvelden en toont het voorstel pas na het genereren.
+
 ## 4.21.13
 
 - ACF- en WYSIWYG-velden tonen de AI-knop weer wanneer die optie is ingeschakeld.

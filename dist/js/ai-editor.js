@@ -29,7 +29,11 @@
         var layoutTitle = layout ? layout.querySelector(':scope > .acf-fc-layout-handle') : null;
         var parts = [];
         if (layoutTitle) parts.push(layoutTitle.textContent.replace(/\s+/g, ' ').trim());
-        if (label) parts.push(label.textContent.replace(/\*/g, '').replace(/\s+/g, ' ').trim());
+        if (label) {
+            var labelCopy = label.cloneNode(true);
+            labelCopy.querySelectorAll('.tempel-ai-inline-button').forEach(function (button) { button.remove(); });
+            parts.push(labelCopy.textContent.replace(/\*/g, '').replace(/\s+/g, ' ').trim());
+        }
         return parts.filter(Boolean).join(' — ') || 'ACF-veld';
     }
 
@@ -114,17 +118,26 @@
         return { target: { type: 'classic', editorId: editor.id, label: 'Klassieke editor' }, text: selected || plainText(editor.getContent()), html: selectedHtml || editor.getContent(), format: 'html', bookmark: selected ? editor.selection.getBookmark(2, true) : null };
     }
 
+    function fitTextarea(field) {
+        field.style.height = 'auto';
+        field.style.height = (field.scrollHeight + field.offsetHeight - field.clientHeight) + 'px';
+    }
+
     function useSelection(selection) {
         state.target = selection.target;
         state.target.range = selection.range || null;
         state.target.bookmark = selection.bookmark || null;
         state.sourceFormat = selection.format || 'text';
         state.sourceHtml = selection.html || '';
-        document.getElementById('tempel-ai-source').value = selection.text || '';
+        var source = document.getElementById('tempel-ai-source');
+        source.value = selection.text || '';
+        fitTextarea(source);
+        document.getElementById('tempel-ai-action').value = selection.text ? 'rewrite' : 'generate';
+        document.getElementById('tempel-ai-preview').hidden = true;
         document.getElementById('tempel-ai-result').innerHTML = '';
         document.getElementById('tempel-ai-apply').disabled = true;
         updateTargetLabel();
-        setStatus('Tekst uit “' + state.target.label + '” is overgenomen.', 'success');
+        setStatus('');
     }
 
     function readSelection() {
@@ -156,7 +169,10 @@
         document.getElementById('tempel-ai-launcher').setAttribute('aria-expanded', 'true');
         if (selection) useSelection(selection);
         else readSelection();
-        document.getElementById('tempel-ai-instruction').focus();
+        var instruction = document.getElementById('tempel-ai-instruction');
+        fitTextarea(instruction);
+        fitTextarea(document.getElementById('tempel-ai-source'));
+        instruction.focus();
     }
 
     function targetFromAcfField(field) {
@@ -231,21 +247,26 @@
         var text = document.getElementById('tempel-ai-source').value.trim();
         var instruction = document.getElementById('tempel-ai-instruction').value.trim();
         var action = document.getElementById('tempel-ai-action').value;
+        var requestedTarget = state.target;
         if (!text && !instruction) return setStatus('Voeg tekst of een opdracht toe.', 'error');
         if ((text + instruction).length > tempelAI.maxInputChars) return setStatus('De invoer is te lang.', 'error');
         button.disabled = true;
         setStatus('Tekst wordt gemaakt…', 'loading');
         wp.apiFetch({ path: tempelAI.path, method: 'POST', data: { post_id: tempelAI.postId, action: action, text: text, instruction: instruction, format: state.sourceFormat, html: state.sourceFormat === 'html' ? state.sourceHtml : '' } })
             .then(function (response) {
+                if (requestedTarget !== state.target) return;
                 state.result = response.text || '';
                 state.resultFormat = response.format === 'html' ? 'html' : 'text';
                 var preview = document.getElementById('tempel-ai-result');
                 if (state.resultFormat === 'html') preview.innerHTML = state.result;
                 else preview.textContent = state.result;
-                document.getElementById('tempel-ai-apply').disabled = !state.result;
-                setStatus('Voorbeeld klaar. Controleer de tekst vóór je hem invoegt.', 'success');
+                document.getElementById('tempel-ai-apply').disabled = !state.result || !state.target;
+                document.getElementById('tempel-ai-preview').hidden = !state.result;
+                setStatus(state.result ? 'Voorstel klaar.' : 'Er is geen tekst ontvangen.', state.result ? 'success' : 'error');
             })
-            .catch(function (error) { setStatus(error && error.message ? error.message : 'De opdracht is mislukt.', 'error'); })
+            .catch(function (error) {
+                if (requestedTarget === state.target) setStatus(error && error.message ? error.message : 'De opdracht is mislukt.', 'error');
+            })
             .finally(function () { button.disabled = false; });
     }
 
@@ -314,13 +335,12 @@
         panel.className = 'tempel-ai-panel';
         panel.hidden = true;
         panel.setAttribute('aria-label', 'Tempel Studio');
-        panel.innerHTML = '<header><h2>Tempel Studio</h2><button type="button" id="tempel-ai-close" aria-label="Sluiten">×</button></header>' +
-            '<p id="tempel-ai-target" class="tempel-ai-target">Nog geen veld gekozen</p>' +
-            '<div class="tempel-ai-field"><label for="tempel-ai-action">Actie</label><select id="tempel-ai-action">' + actions + '</select></div>' +
-            '<div class="tempel-ai-field"><label for="tempel-ai-instruction">Opdracht</label><textarea id="tempel-ai-instruction" rows="2" placeholder="Bijvoorbeeld: vriendelijk, duidelijk en op B1-niveau"></textarea></div>' +
-            '<div class="tempel-ai-field"><div class="tempel-ai-label-row"><label for="tempel-ai-source">Brontekst</label><button type="button" id="tempel-ai-selection">Neem actief veld opnieuw over</button></div><textarea id="tempel-ai-source" rows="5"></textarea></div>' +
-            '<button type="button" class="button button-primary" id="tempel-ai-generate">Maak voorbeeld</button><p id="tempel-ai-status" class="tempel-ai-status" aria-live="polite"></p>' +
-            '<div class="tempel-ai-field"><label for="tempel-ai-result">Voorbeeld</label><div id="tempel-ai-result" class="tempel-ai-result" contenteditable="true" role="textbox" aria-multiline="true"></div></div><button type="button" class="button" id="tempel-ai-apply" disabled>Terugplaatsen in gekozen veld</button>';
+        panel.innerHTML = '<header><div><h2>Tempel Studio</h2><p id="tempel-ai-target" class="tempel-ai-target">Nog geen veld gekozen</p></div><button type="button" id="tempel-ai-close" aria-label="Sluiten">×</button></header>' +
+            '<div class="tempel-ai-field"><label for="tempel-ai-action">Wat wil je doen?</label><select id="tempel-ai-action">' + actions + '</select></div>' +
+            '<div class="tempel-ai-field"><label for="tempel-ai-instruction">Opdracht</label><textarea id="tempel-ai-instruction" rows="1" placeholder="Bijvoorbeeld: maak dit korter en concreter"></textarea></div>' +
+            '<div class="tempel-ai-field"><div class="tempel-ai-label-row"><label for="tempel-ai-source">Origineel</label><button type="button" id="tempel-ai-selection">Veld opnieuw lezen</button></div><textarea id="tempel-ai-source" rows="1"></textarea></div>' +
+            '<button type="button" class="button button-primary" id="tempel-ai-generate">Maak voorstel</button><p id="tempel-ai-status" class="tempel-ai-status" aria-live="polite"></p>' +
+            '<div id="tempel-ai-preview" hidden><div class="tempel-ai-field"><label id="tempel-ai-preview-label">Voorstel</label><div id="tempel-ai-result" class="tempel-ai-result" contenteditable="true" role="textbox" aria-labelledby="tempel-ai-preview-label" aria-multiline="true"></div></div><button type="button" class="button" id="tempel-ai-apply" disabled>In veld plaatsen</button></div>';
         document.body.appendChild(launcher);
         document.body.appendChild(panel);
         // WordPress localizes top-level booleans as "1" or an empty string.
@@ -342,6 +362,12 @@
         launcher.addEventListener('click', function () { panel.hidden ? openPanel() : closePanel(); });
         document.getElementById('tempel-ai-close').addEventListener('click', closePanel);
         document.getElementById('tempel-ai-selection').addEventListener('click', readSelection);
+        panel.querySelectorAll('textarea').forEach(function (field) {
+            field.addEventListener('input', function () { fitTextarea(field); });
+        });
+        window.addEventListener('resize', function () {
+            if (!panel.hidden) panel.querySelectorAll('textarea').forEach(fitTextarea);
+        });
         document.getElementById('tempel-ai-source').addEventListener('input', function () {
             state.sourceFormat = 'text';
             state.sourceHtml = '';
