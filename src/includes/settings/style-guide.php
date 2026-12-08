@@ -21,7 +21,7 @@ final class Style_Guide
 
     public function handle_scan(): void
     {
-        if (!current_user_can('edit_pages')) wp_die(esc_html__('Je hebt geen toestemming om de styleguide te scannen.', 'tempel-settings'));
+        if (!current_user_can('manage_options')) wp_die(esc_html__('Je hebt geen toestemming om de styleguide te scannen.', 'tempel-settings'));
         check_admin_referer('tempel_style_guide_scan');
 
         $result = $this->scan();

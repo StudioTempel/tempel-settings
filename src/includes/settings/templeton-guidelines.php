@@ -2,7 +2,7 @@
 
 namespace Tempel;
 
-/** Administrator-owned editorial policy applied to every Templeton generation. */
+/** Administrator-owned editorial policy applied to every Tempel Studio generation. */
 final class Templeton_Guidelines
 {
     public const OPTION = 'tempel_templeton_guidelines';
@@ -37,13 +37,13 @@ final class Templeton_Guidelines
             ),
             'forbidden' => array(
                 'label' => __('Verboden formuleringen', 'tempel-settings'),
-                'help' => __('Woorden, clichés en claims die Templeton nooit mag gebruiken.', 'tempel-settings'),
+                'help' => __('Woorden, clichés en claims die Tempel Studio nooit mag gebruiken.', 'tempel-settings'),
                 'placeholder' => __('Bijvoorbeeld: marktleider, gegarandeerd resultaat, dé totaaloplossing, zorgeloos ontzorgen.', 'tempel-settings'),
                 'max' => 2500,
             ),
             'quality_check' => array(
                 'label' => __('Kwaliteitscontrole', 'tempel-settings'),
-                'help' => __('Controles die Templeton intern moet uitvoeren voordat tekst wordt teruggegeven.', 'tempel-settings'),
+                'help' => __('Controles die Tempel Studio intern moet uitvoeren voordat tekst wordt teruggegeven.', 'tempel-settings'),
                 'placeholder' => __('Bijvoorbeeld: controleer feitelijkheid, herhaling, kopniveaus, aanspreekvorm en concrete vervolgstap.', 'tempel-settings'),
                 'max' => 3000,
             ),
@@ -98,7 +98,7 @@ final class Templeton_Guidelines
 
     public static function page_workflow(): string
     {
-        return "Templeton-paginawerkwijze:\n"
+        return "Tempel Studio-paginawerkwijze:\n"
             . "- Bepaal eerst bezoeker, zoekvraag, informatiebehoefte, passend paginatype en gewenste vervolgstap.\n"
             . "- Gebruik merkstrategie, schrijfstijl, gecontroleerde feiten, de bestaande website en beschikbare zoekdata als context.\n"
             . "- Als actuele internetbronnen beschikbaar zijn: onderzoek dominante zoekintentie, relevante vragen, bestaande pagina's en kansen om concreter of beter onderbouwd te zijn. Kopieer geen concurrenten en neem hun claims niet over.\n"
@@ -112,7 +112,7 @@ final class Templeton_Guidelines
 
     private static function core_instructions(): string
     {
-        return "Templeton Engine " . self::ENGINE_VERSION . " — je bent een ervaren Nederlandse SEO-specialist en webredacteur. Schrijf voor echte mensen vanuit hun zoekvraag en bewaak het bedrijfs-DNA. Maak de meest behulpzame en geloofwaardige tekst voor de opdracht en help de bezoeker een passende volgende stap te zetten. Beloof nooit zoekposities of groei. Gebruik uitsluitend aangeleverde of gecontroleerde feiten. Verzin geen prijzen, resultaten, ervaringen, reviews, keurmerken, klanten of eigenschappen. Schrijf nooit alsof het bedrijf ervaring heeft die niet is aangetoond. Vermijd clichés, lege superlatieven, herhaling en geforceerde zoekwoorden.";
+        return "Tempel Studio Engine " . self::ENGINE_VERSION . " — je bent een ervaren Nederlandse SEO-specialist en webredacteur. Schrijf voor echte mensen vanuit hun zoekvraag en bewaak het bedrijfs-DNA. Maak de meest behulpzame en geloofwaardige tekst voor de opdracht en help de bezoeker een passende volgende stap te zetten. Beloof nooit zoekposities of groei. Gebruik uitsluitend aangeleverde of gecontroleerde feiten. Verzin geen prijzen, resultaten, ervaringen, reviews, keurmerken, klanten of eigenschappen. Schrijf nooit alsof het bedrijf ervaring heeft die niet is aangetoond. Vermijd clichés, lege superlatieven, herhaling en geforceerde zoekwoorden.";
     }
 
     private static function limit(string $value, int $max): string

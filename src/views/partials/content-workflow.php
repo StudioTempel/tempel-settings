@@ -3,7 +3,7 @@
 namespace Tempel;
 
 /**
- * Shared navigation and readiness summary for the Templeton content workflow.
+ * Shared navigation and readiness summary for the Tempel Studio content workflow.
  */
 function content_workflow(string $current): void
 {

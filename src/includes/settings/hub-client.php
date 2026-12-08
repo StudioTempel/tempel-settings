@@ -9,7 +9,8 @@ use WP_Error;
 final class Hub_Client
 {
     public const OPTION = 'tempel_hub_connection';
-    private const DEFAULT_URL = 'https://crm.studiotempel.nl';
+    private const DEFAULT_URL = 'https://hub.studiotempel.nl';
+    private const LEGACY_HOST = 'crm.studiotempel.nl';
     private const AUTO_PAIR_HOOK = 'tempel_hub_auto_pair';
     private const AUTO_PAIR_VERSION_OPTION = 'tempel_hub_auto_pair_version';
     private const AUTO_PAIR_ATTEMPT_OPTION = 'tempel_hub_auto_pair_attempt';
@@ -17,6 +18,8 @@ final class Hub_Client
     private const STATUS_HOOK = 'tempel_hub_sync_status';
     private const STATUS_OPTION = 'tempel_hub_status';
     private const STATUS_VERSION_OPTION = 'tempel_hub_status_version';
+    private const INVENTORY_REPORT_OPTION = 'tempel_hub_inventory_report';
+    private const INVENTORY_CHANGE_OPTION = 'tempel_hub_inventory_change';
     private const STATUS_INTERVAL = HOUR_IN_SECONDS;
     private const STATUS_RETRY_INTERVAL = 15 * MINUTE_IN_SECONDS;
 
@@ -29,10 +32,13 @@ final class Hub_Client
         add_action('rest_api_init', array($this, 'register_challenge_route'));
         add_action(self::AUTO_PAIR_HOOK, array($this, 'auto_pair'));
         add_action(self::STATUS_HOOK, array($this, 'sync_status'));
-        add_action('upgrader_process_complete', array($this, 'plugin_changed'), 20, 2);
-        add_action('activated_plugin', array($this, 'plugin_activated'), 20, 2);
-        add_action('deactivated_plugin', array($this, 'plugin_deactivated'), 20, 2);
-        add_action('deleted_plugin', array($this, 'plugin_deleted'), 20, 2);
+        add_action('upgrader_process_complete', array($this, 'software_upgraded'), 20, 2);
+        add_action('activated_plugin', array($this, 'software_changed'), 20, 0);
+        add_action('deactivated_plugin', array($this, 'software_changed'), 20, 0);
+        add_action('deleted_plugin', array($this, 'software_deleted'), 20, 2);
+        add_action('deleted_theme', array($this, 'software_deleted'), 20, 2);
+        add_action('switch_theme', array($this, 'software_changed'), 20, 0);
+        add_action('_core_updated_successfully', array($this, 'software_changed'), 5, 0);
 
         // This object is itself created during `init`, so schedule immediately
         // instead of registering another callback on the action already running.
@@ -53,22 +59,44 @@ final class Hub_Client
     }
 
     /** @return array<string, mixed> */
+    public static function requires_publication_review(): bool
+    {
+        $config = self::config();
+        $publication = $config['templeton']['content_boundaries']['publication'] ?? array();
+        return ($publication['draft_required'] ?? false) === true
+            || ($publication['human_review_required'] ?? false) === true;
+    }
+
     public static function config(bool $force = false): array
     {
         $cached = $force ? false : get_transient('tempel_hub_config');
         if (is_array($cached)) return $cached;
         $stored = get_option(self::OPTION, array());
         $fallback = is_array($stored['config'] ?? null) ? $stored['config'] : array();
-        if (!self::is_connected()) return $fallback;
+        return self::fetch_config() ?? $fallback;
+    }
+
+    private static function fetch_config(): ?array
+    {
+        if (!self::is_connected()) return null;
         $response = self::signed_request('GET', '/api/tempel/v1/config', '', 15);
-        if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
-            $body = json_decode(wp_remote_retrieve_body($response), true);
-            if (is_array($body)) {
-                self::store_config($body);
-                return $body;
-            }
-        }
-        return $fallback;
+        if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) return null;
+        $body = json_decode(wp_remote_retrieve_body($response), true);
+        if (!is_array($body) || !is_bool($body['enabled'] ?? null)) return null;
+        self::store_config($body);
+        return $body;
+    }
+
+    public static function cached_csp_config(): array
+    {
+        $stored = get_option(self::OPTION, array());
+        $config = $stored['config']['csp_reporting'] ?? array();
+        return is_array($config) ? $config : array();
+    }
+
+    public static function send_csp_reports(string $body)
+    {
+        return self::signed_request('POST', '/api/tempel/v1/csp-reports', $body, 20);
     }
 
     /** @return array{schema_version:int,version:int,published_at:string,enabled:bool,applied_by:string,rules:array<int,array<string,mixed>>}|array{} */
@@ -105,8 +133,14 @@ final class Hub_Client
     {
         $stored = get_option(self::OPTION, array());
         $stored = is_array($stored) ? $stored : array();
+        $hub_url = (string) ($stored['hub_url'] ?? self::DEFAULT_URL);
+        if (strtolower((string) parse_url($hub_url, PHP_URL_HOST)) === self::LEGACY_HOST) {
+            $stored['hub_url'] = $hub_url = self::DEFAULT_URL;
+            update_option(self::OPTION, $stored, false);
+            delete_transient('tempel_hub_config');
+        }
         return array(
-            'hub_url' => esc_url_raw((string) ($stored['hub_url'] ?? self::DEFAULT_URL)),
+            'hub_url' => esc_url_raw($hub_url),
             'site_id' => sanitize_text_field((string) ($stored['site_id'] ?? '')),
             'site_secret' => SecretStore::decrypt((string) ($stored['site_secret'] ?? '')),
             'connected_at' => absint($stored['connected_at'] ?? 0),
@@ -154,6 +188,7 @@ final class Hub_Client
         delete_option(self::OPTION);
         delete_transient('tempel_hub_config');
         wp_clear_scheduled_hook(self::STATUS_HOOK);
+        do_action('tempel_hub_connection_changed');
         wp_safe_redirect(add_query_arg('tempel_hub_disconnected', '1', admin_url('admin.php?page=tempel-ai-settings')));
         exit;
     }
@@ -162,9 +197,7 @@ final class Hub_Client
     {
         if (!current_user_can('manage_options')) wp_die(esc_html__('Je hebt geen toestemming om de Hub-configuratie te vernieuwen.', 'tempel-settings'));
         check_admin_referer('tempel_hub_refresh_config');
-        delete_transient('tempel_hub_config');
-        $config = self::config(true);
-        $status = $config !== array() ? '1' : '0';
+        $status = self::fetch_config() !== null ? '1' : '0';
         wp_safe_redirect(add_query_arg('tempel_hub_refreshed', $status, admin_url('admin.php?page=tempel-ai-settings')));
         exit;
     }
@@ -212,7 +245,7 @@ final class Hub_Client
     public function report_status()
     {
         if (!self::is_connected()) return new WP_Error('tempel_hub_not_connected', __('Deze website is niet gekoppeld aan Tempel Hub.', 'tempel-settings'));
-        $breeze = $this->detect_breeze();
+        $breeze = self::detect_breeze();
         if (is_wp_error($breeze)) return $breeze;
         $payload = array(
             'plugin_version' => substr((string) TEMPEL_SETTINGS_VERSION, 0, 32),
@@ -220,6 +253,17 @@ final class Hub_Client
             'php_version' => substr((string) PHP_VERSION, 0, 32),
             'plugins' => array($breeze),
         );
+        $inventory_change = (string) get_option(self::INVENTORY_CHANGE_OPTION, '');
+        $last_inventory = get_option(self::INVENTORY_REPORT_OPTION, array());
+        if (($last_inventory['sent_at'] ?? 0) <= time() - DAY_IN_SECONDS
+            || ($last_inventory['change'] ?? '') !== $inventory_change) {
+            require_once __DIR__ . '/hub-software-inventory.php';
+            $inventory = Hub_Software_Inventory::collect();
+            if ($inventory !== null) {
+                $payload['software_inventory'] = $inventory;
+            }
+        }
+
         $body = wp_json_encode($payload);
         if (!is_string($body)) return new WP_Error('tempel_hub_status_json', __('De sitestatus kon niet worden voorbereid.', 'tempel-settings'));
         $response = self::signed_request('POST', '/api/tempel/v1/status', $body, 20);
@@ -231,6 +275,9 @@ final class Hub_Client
         $response_body = json_decode(wp_remote_retrieve_body($response), true);
         if ($code === 200 && is_array($response_body) && !empty($response_body['received'])) {
             update_option(self::STATUS_VERSION_OPTION, TEMPEL_SETTINGS_VERSION, false);
+            if (isset($payload['software_inventory'])) {
+                update_option(self::INVENTORY_REPORT_OPTION, array('sent_at' => time(), 'change' => $inventory_change), false);
+            }
             $this->store_status_result(true, '');
             return true;
         }
@@ -245,7 +292,7 @@ final class Hub_Client
     }
 
     /** @return array{slug:string,installed:bool,active:bool,version:?string}|WP_Error */
-    private function detect_breeze()
+    public static function detect_breeze()
     {
         if (!function_exists('get_plugins') || !function_exists('is_plugin_active')) {
             $plugin_functions = ABSPATH . 'wp-admin/includes/plugin.php';
@@ -270,43 +317,25 @@ final class Hub_Client
     }
 
     /** @param array<string, mixed> $hook_extra */
-    public function plugin_changed($upgrader, array $hook_extra): void
+    public function software_upgraded($upgrader, array $hook_extra): void
     {
-        if (($hook_extra['type'] ?? '') !== 'plugin') return;
-        if (($hook_extra['action'] ?? '') === 'install') {
-            $this->schedule_status(60, true);
-            return;
-        }
-        $files = array_merge((array) ($hook_extra['plugins'] ?? array()), (array) ($hook_extra['plugin'] ?? array()));
-        foreach ($files as $file) {
-            if ($this->is_tracked_plugin((string) $file)) {
-                $this->schedule_status(60, true);
-                return;
-            }
+        if (in_array($hook_extra['type'] ?? '', array('plugin', 'theme', 'core'), true)) {
+            $this->software_changed();
         }
     }
 
-    public function plugin_activated(string $plugin, bool $network_wide = false): void
+    public function software_deleted(string $id, bool $deleted): void
     {
-        if ($this->is_tracked_plugin($plugin)) $this->schedule_status(60, true);
+        if ($deleted) {
+            $this->software_changed();
+        }
     }
 
-    public function plugin_deactivated(string $plugin, bool $network_wide = false): void
+    public function software_changed(): void
     {
-        if ($this->is_tracked_plugin($plugin)) $this->schedule_status(60, true);
-    }
-
-    public function plugin_deleted(string $plugin, bool $deleted): void
-    {
-        if ($deleted && $this->is_tracked_plugin($plugin)) $this->schedule_status(60, true);
-    }
-
-    private function is_tracked_plugin(string $plugin): bool
-    {
-        $plugin = strtolower(trim($plugin));
-        return $plugin === strtolower((string) TEMPEL_SETTINGS_BASENAME)
-            || str_starts_with($plugin, 'breeze/')
-            || basename($plugin) === 'breeze.php';
+        if (!self::is_connected()) return;
+        update_option(self::INVENTORY_CHANGE_OPTION, wp_generate_uuid4(), false);
+        $this->schedule_status(60, true);
     }
 
     private function schedule_status(int $delay, bool $replace = false): void
@@ -418,7 +447,9 @@ final class Hub_Client
     {
         update_option(self::OPTION, array('hub_url' => $hub_url, 'site_id' => sanitize_text_field((string) $body['site_id']), 'site_secret' => SecretStore::encrypt((string) $body['site_secret']), 'connected_at' => time(), 'config' => is_array($body['config'] ?? null) ? $body['config'] : array()), false);
         if (is_array($body['config'] ?? null)) set_transient('tempel_hub_config', $body['config'], 5 * MINUTE_IN_SECONDS);
+        delete_option(self::INVENTORY_REPORT_OPTION);
         $this->schedule_status(1, true);
+        do_action('tempel_hub_connection_changed');
     }
 
     private static function store_config(array $config): void
@@ -428,6 +459,14 @@ final class Hub_Client
         if (!is_array($stored)) $stored = array();
         $stored['config'] = $config;
         update_option(self::OPTION, $stored, false);
+    }
+
+    public static function backup_request(string $method, string $path, string $body = '')
+    {
+        if (!preg_match('~^/api/tempel/v1/backups(?:/[a-zA-Z0-9/-]+)?$~D', $path)) {
+            return new WP_Error('tempel_hub_backup_path', 'Ongeldig back-uppad.');
+        }
+        return self::signed_request($method, $path, $body, 45);
     }
 
     private static function signed_request(string $method, string $path, string $body, int $timeout)

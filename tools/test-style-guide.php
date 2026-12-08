@@ -20,7 +20,7 @@ check_styleguide(strpos($scanner, 'monospace') !== false && strpos($scanner, 'rg
 check_styleguide(strpos($scanner, 'wp_safe_remote_get') !== false && strpos($scanner, 'is_local_url') !== false, 'Styleguide only fetches safe local website resources');
 check_styleguide(strpos($scanner, "'colors'") !== false && strpos($scanner, "'fonts'") !== false && strpos($scanner, "'spacing'") !== false && strpos($scanner, "'buttons'") !== false, 'Styleguide inventories core visual tokens and components');
 check_styleguide(strpos($scanner, "'images'") !== false && strpos($scanner, "'forms'") !== false && strpos($scanner, "'navigation'") !== false && strpos($scanner, "'cards'") !== false && strpos($scanner, "'layout'") !== false, 'Styleguide inventories imagery, forms, navigation, cards and layout');
-check_styleguide(strpos($scanner, 'current_user_can(\'edit_pages\')') !== false && strpos($scanner, "check_admin_referer('tempel_style_guide_scan')") !== false, 'Styleguide scan is capability and nonce protected');
+check_styleguide(strpos($scanner, "current_user_can('manage_options')") !== false && strpos($scanner, "check_admin_referer('tempel_style_guide_scan')") !== false, 'Styleguide scan is restricted to administrators and nonce protected');
 check_styleguide(strpos($view, "esc_html_e('Styleguide'") !== false && strpos($view, 'Er worden geen AI-tokens gebruikt') !== false, 'Styleguide has a clear editor-facing page');
 check_styleguide(strpos($view, 'Logo en fotografie') !== false && strpos($view, 'Layout en responsive') !== false, 'Styleguide presents the additional patterns visually');
 check_styleguide(strpos($admin, "'tempel-style-guide'") !== false && strpos($navigation, "'tempel-style-guide'") !== false, 'Styleguide is registered in Templeton navigation');

@@ -3,6 +3,11 @@
     --tempel-ui-color-surface: #171717;
     --tempel-ui-color-surface-raised: #222;
     --tempel-ui-color-border: #383838;
+    --tempel-ui-color-border-strong: #666;
+    --tempel-ui-control-border: #666;
+    --tempel-ui-switch-track: #3d3d3d;
+    --tempel-ui-switch-thumb: #fff;
+    --tempel-ui-select-arrow: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75L9 11.25L13.5 6.75' fill='none' stroke='%23ffffff' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --tempel-ui-color-text: #fff;
     --tempel-ui-color-text-muted: #a3a3a3;
     --tempel-ui-color-accent: #f3f438;
@@ -40,7 +45,13 @@ body.tempel-theme-light {
     --tempel-ui-color-surface: #fff;
     --tempel-ui-color-surface-raised: #f5f5f3;
     --tempel-ui-color-border: #d8d8d4;
+    --tempel-ui-color-border-strong: #858580;
+    --tempel-ui-control-border: #858580;
+    --tempel-ui-switch-track: #d8d8d4;
+    --tempel-ui-switch-thumb: #555b61;
+    --tempel-ui-select-arrow: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75L9 11.25L13.5 6.75' fill='none' stroke='%23454c53' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --tempel-ui-color-text: #1d2327;
-    --tempel-ui-color-text-muted: #646970;
+    --tempel-ui-color-text-muted: #50575e;
+    --tempel-ui-focus: 0 0 0 3px #3858d6;
 }
 

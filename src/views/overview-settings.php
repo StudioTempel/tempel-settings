@@ -9,112 +9,189 @@ final class Overview_Settings extends Page
 {
     public function render(): void
     {
-        $post_types = Content_Inventory::post_types();
-        $acf_fields = Content_Inventory::acf_fields();
-        $seo_sources = Content_Inventory::seo_sources();
-        $dna = AI_DNA::settings();
-        $dna_fields = AI_DNA::fields();
-
-        $selected_post_types = array_filter($post_types, static fn(array $item, string $key): bool => (int) $item['count'] > 0 && Content_Inventory::selected('post_types', $key), ARRAY_FILTER_USE_BOTH);
-        $selected_acf = array_filter($acf_fields, static fn(array $item, string $key): bool => !empty($item['supported']) && Content_Inventory::selected('acf_fields', $key), ARRAY_FILTER_USE_BOTH);
-        $selected_seo = array_filter($seo_sources, static fn(array $item, string $key): bool => !empty($item['detected']) && Content_Inventory::selected('seo', $key), ARRAY_FILTER_USE_BOTH);
-        $published_items = array_sum(array_map(static fn(array $item): int => (int) $item['count'], $selected_post_types));
-        $dna_keys = array_keys($dna_fields);
-        $dna_filled = count(array_filter($dna_keys, static fn(string $key): bool => trim((string) ($dna[$key] ?? '')) !== ''));
-        $dna_reviewed = count(array_filter($dna_keys, static fn(string $key): bool => trim((string) ($dna[$key] ?? '')) !== '' && !empty($dna[AI_DNA::reviewed_key($key)])));
-        $audit = Dashboard_Audit::snapshot();
         ?>
         <div class="tmpl_settings__wrap"><div class="tmpl_settings__page" id="tempel-overview-settings"><div class="tmpl_settings__inner">
             <?php settings_navigation(); ?>
             <main class="settings__body"><div class="body__inner tempel-ui-page">
+                <div class="tempel-workspace"><div class="tempel-workspace__main">
                 <header class="tempel-ui-page-header tempel-content-home__header"><div>
-                    <span class="tempel-dna-engine"><?php echo esc_html('Templeton Engine ' . Templeton_Guidelines::ENGINE_VERSION); ?></span>
-                    <h1><?php esc_html_e('Templeton', 'tempel-settings'); ?></h1>
-                    <p><?php esc_html_e('Zie wat sterk staat, waar iets ontbreekt en welke verbetering nu de meeste aandacht verdient.', 'tempel-settings'); ?></p>
-                </div></header>
-
-                <section class="tempel-insight-overview">
-                    <article class="tempel-insight-score">
-                        <div class="tempel-insight-score__value"><strong><?php echo esc_html((string) $audit['score']); ?></strong><span>/ 100</span></div>
-                        <div><h2><?php esc_html_e('Basis op orde', 'tempel-settings'); ?></h2><p><?php esc_html_e('Een praktische momentopname van inhoud, vindbaarheid en bedrijfs-DNA. Geen zoekmachinebelofte.', 'tempel-settings'); ?></p></div>
-                    </article>
-                    <div class="tempel-insight-pillars">
-                        <?php $this->score_row(__('Inhoud', 'tempel-settings'), (int) $audit['scores']['content']); ?>
-                        <?php $this->score_row(__('Vindbaarheid', 'tempel-settings'), (int) $audit['scores']['findability']); ?>
-                        <?php $this->score_row(__('Bedrijfs-DNA', 'tempel-settings'), (int) $audit['scores']['dna']); ?>
-                    </div>
-                </section>
-
-                <div class="tempel-insight-layout">
-                    <section class="tempel-insight-actions">
-                        <header><div><span class="tempel-content-home__number"><?php esc_html_e('Prioriteiten', 'tempel-settings'); ?></span><h2><?php esc_html_e('Waar kun je nu verbeteren?', 'tempel-settings'); ?></h2><p><?php esc_html_e('Templeton combineert de vaste controles met de laatste websitescan. Jij bepaalt wat er verandert.', 'tempel-settings'); ?></p></div><span id="tempel-insight-count" class="tempel-insight-count" data-static-count="<?php echo esc_attr((string) count($audit['opportunities'])); ?>"><?php echo esc_html((string) count($audit['opportunities'])); ?></span></header>
-                        <div class="tempel-insight-action-list">
-                            <?php if (!$audit['opportunities']) : ?><div class="tempel-ui-notice tempel-ui-notice--success"><strong><?php esc_html_e('Geen directe aandachtspunten gevonden', 'tempel-settings'); ?></strong><p><?php esc_html_e('Gebruik Optimalisatie voor een inhoudelijke controle van een specifieke pagina.', 'tempel-settings'); ?></p></div><?php endif; ?>
-                            <?php foreach ($audit['opportunities'] as $opportunity) : ?>
-                                <article class="tempel-insight-action tempel-insight-action--<?php echo esc_attr($opportunity['area']); ?>">
-                                    <span class="tempel-insight-action__marker" aria-hidden="true"></span>
-                                    <div><span class="tempel-insight-action__area"><?php echo esc_html($this->area_label($opportunity['area'])); ?></span><h3><?php echo esc_html($opportunity['title']); ?></h3><p><?php echo esc_html($opportunity['description']); ?></p></div>
-                                    <?php if ($opportunity['url'] !== '') : ?><a href="<?php echo esc_url($opportunity['url']); ?>"><?php echo esc_html($opportunity['action']); ?> <span aria-hidden="true">→</span></a><?php else : ?><span class="tempel-insight-action__admin"><?php esc_html_e('Beheerder nodig', 'tempel-settings'); ?></span><?php endif; ?>
-                                </article>
-                            <?php endforeach; ?>
-                        </div>
-                        <section id="tempel-site-audit-result" class="tempel-site-audit-result tempel-insight-scan-results" hidden>
-                            <header><div class="tempel-site-audit-score"><strong id="tempel-site-audit-score">0</strong><span>/ 100</span></div><div><h3><?php esc_html_e('Uit de laatste websitescan', 'tempel-settings'); ?></h3><p id="tempel-site-audit-summary"></p></div></header>
-                            <div id="tempel-site-audit-findings" class="tempel-site-audit-findings"></div>
-                            <p id="tempel-site-audit-console-note" class="tempel-ui-field__help"></p>
-                        </section>
-                    </section>
-
-                    <aside class="tempel-insight-context">
-                        <section class="tempel-ui-card"><span class="tempel-content-home__number"><?php esc_html_e('Context', 'tempel-settings'); ?></span><h2><?php esc_html_e('Wat Templeton nu kent', 'tempel-settings'); ?></h2><dl><div><dt><?php esc_html_e('Content', 'tempel-settings'); ?></dt><dd><?php echo esc_html((string) $audit['counts']['content']); ?> <?php esc_html_e('recente onderdelen bekeken', 'tempel-settings'); ?></dd></div><div><dt><?php esc_html_e('DNA', 'tempel-settings'); ?></dt><dd><?php echo esc_html(sprintf(__('%1$d/%2$d ingevuld, %3$d gecontroleerd', 'tempel-settings'), $dna_filled, count($dna_fields), $dna_reviewed)); ?></dd></div><div><dt><?php esc_html_e('Velden', 'tempel-settings'); ?></dt><dd><?php echo esc_html(sprintf(__('%1$d ACF-velden en %2$d SEO-bronnen', 'tempel-settings'), count($selected_acf), count($selected_seo))); ?></dd></div></dl><?php if ($audit['limited']) : ?><p class="tempel-ui-field__help"><?php esc_html_e('De snelle momentopname gebruikt maximaal 100 recent gewijzigde onderdelen.', 'tempel-settings'); ?></p><?php endif; ?></section>
-                        <a class="tempel-insight-primary-action" href="#tempel-page-scan"><span><strong><?php esc_html_e('Eén pagina grondig bekijken', 'tempel-settings'); ?></strong><small><?php esc_html_e('Maak een verbeterplan met inhoud, SEO-data en DNA.', 'tempel-settings'); ?></small></span><span aria-hidden="true">→</span></a>
-                    </aside>
-                </div>
-
-                <?php $this->site_scan(); ?>
-                <?php $this->page_scan(); ?>
-
-                <header class="tempel-content-home__section-heading"><div><span class="tempel-content-home__number"><?php esc_html_e('Basis', 'tempel-settings'); ?></span><h2><?php esc_html_e('Templeton instellen en gebruiken', 'tempel-settings'); ?></h2></div></header>
-                <section class="tempel-content-home" aria-label="<?php esc_attr_e('Templeton onderdelen', 'tempel-settings'); ?>">
-                    <?php $this->tool_card('01', __('Inhoud website', 'tempel-settings'), __('Bepaal welke openbare pagina’s, ACF-velden en SEO-data Templeton als betrouwbare context mag gebruiken.', 'tempel-settings'), sprintf(__('%1$d gepubliceerde onderdelen · %2$d ACF-velden · %3$d SEO-bronnen', 'tempel-settings'), $published_items, count($selected_acf), count($selected_seo)), __('Bronnen beheren', 'tempel-settings'), admin_url('admin.php?page=tempel-content-inventory')); ?>
-                    <?php $this->tool_card('02', __('Bedrijfs-DNA', 'tempel-settings'), __('Leg doelgroep, positionering, onderscheid, toon en visuele richting vast voor iedere AI-opdracht.', 'tempel-settings'), sprintf(__('%1$d van %2$d ingevuld · %3$d door een mens gecontroleerd', 'tempel-settings'), $dna_filled, count($dna_fields), $dna_reviewed), __('DNA bekijken', 'tempel-settings'), admin_url('admin.php?page=tempel-dna-settings')); ?>
-                </section>
+                    <span class="tempel-dna-engine"><?php echo esc_html('Tempel Studio Engine ' . Templeton_Guidelines::ENGINE_VERSION); ?></span>
+                    <h1><?php echo esc_html($this->page_title); ?></h1>
+                </div><div id="tempel-workspace-page-actions" class="tempel-workspace-page-actions"></div></header>
+                <?php
+                if ($this->menu_slug === 'tempel-new-content') {
+                    if (AI_Assistant::can_use_studio_locally()) {
+                        $this->blog_generator();
+                    } else {
+                        echo '<p>' . esc_html__('Tempel Studio is niet beschikbaar voor dit account.', 'tempel-settings') . '</p>';
+                    }
+                } elseif ($this->menu_slug === 'tempel-trend-watcher') {
+                    $this->trend_watcher();
+                } else {
+                    $this->site_scan();
+                }
+                ?>
+                </div><?php $this->workspace_sidebar(); ?></div>
             </div></main>
         </div></div></div>
         <?php
     }
 
-    private function tool_card(string $number, string $title, string $description, string $status, string $action, string $url): void
+    private function workspace_sidebar(): void
     {
+        $studio_enabled = AI_Assistant::can_use_studio_locally();
+        $is_chat = $studio_enabled && $this->menu_slug === 'tempel-new-content';
         ?>
-        <article class="tempel-ui-card tempel-content-home__card">
-            <span class="tempel-content-home__number"><?php echo esc_html($number); ?></span>
-            <div><h2><?php echo esc_html($title); ?></h2><p><?php echo esc_html($description); ?></p></div>
-            <div class="tempel-content-home__footer"><span><?php echo esc_html($status); ?></span><a class="button button-secondary" href="<?php echo esc_url($url); ?>"><?php echo esc_html($action); ?></a></div>
-        </article>
+        <aside class="tempel-workspace-sidebar" data-user="<?php echo esc_attr((string) get_current_user_id()); ?>">
+            <div class="tempel-workspace-sidebar__inner">
+            <?php if ($studio_enabled) : ?>
+            <?php $this->usage_meter(); ?>
+            <div class="tempel-workspace-sidebar__tabs">
+                <button type="button" data-workspace-tab="chats" aria-pressed="<?php echo $is_chat ? 'true' : 'false'; ?>"><?php esc_html_e('Chats', 'tempel-settings'); ?></button>
+                <button type="button" data-workspace-tab="audit" aria-pressed="<?php echo $is_chat ? 'false' : 'true'; ?>"><?php esc_html_e('Optimalisaties', 'tempel-settings'); ?></button>
+            </div>
+            <div data-workspace-panel="chats"<?php if (!$is_chat) echo ' hidden'; ?>>
+                <a class="tempel-workspace-sidebar__new" href="<?php echo esc_url(admin_url('admin.php?page=tempel-new-content')); ?>"><span aria-hidden="true">+</span><?php esc_html_e('Nieuwe chat', 'tempel-settings'); ?></a>
+                <h2><?php esc_html_e('Recente gesprekken', 'tempel-settings'); ?></h2>
+                <p class="tempel-workspace-sidebar__empty"><?php esc_html_e('Je gesprekken verschijnen hier.', 'tempel-settings'); ?></p>
+                <ul id="tempel-recent-chats"></ul>
+            </div>
+            <?php endif; ?>
+            <div data-workspace-panel="audit"<?php if ($is_chat) echo ' hidden'; ?>>
+                <ul id="tempel-recent-findings"></ul>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=tempel-settings#tempel-site-audit')); ?>"><?php esc_html_e('Naar optimaliseren', 'tempel-settings'); ?></a>
+            </div>
+            </div>
+        </aside>
         <?php
     }
 
-    private function score_row(string $label, int $score): void
+    private function usage_meter(): void
     {
-        $tone = $score >= 75 ? 'good' : ($score >= 50 ? 'medium' : 'low');
-        ?><div class="tempel-insight-pillar tempel-insight-pillar--<?php echo esc_attr($tone); ?>"><div><strong><?php echo esc_html($label); ?></strong><span><?php echo esc_html((string) $score); ?>/100</span></div><progress max="100" value="<?php echo esc_attr((string) $score); ?>"></progress></div><?php
+        $config = Hub_Client::config();
+        $limit = max(0, (int) ($config['monthly_token_limit'] ?? 0));
+        if ($limit === 0) {
+            return;
+        }
+        $usage = get_option('tempel_ai_usage_' . wp_date('Ym'), array());
+        $used = max(0, (int) ($usage['input_tokens'] ?? 0) + (int) ($usage['output_tokens'] ?? 0));
+        $percentage = (int) round(min(1, $used / $limit) * 100);
+        $label = sprintf(__('%1$s / %2$s tokens', 'tempel-settings'), number_format_i18n($used), number_format_i18n($limit));
+        ?>
+        <div class="tempel-workspace-quota" role="meter" aria-label="<?php esc_attr_e('Maandelijks tokenverbruik van deze website', 'tempel-settings'); ?>" aria-valuemin="0" aria-valuemax="<?php echo esc_attr((string) $limit); ?>" aria-valuenow="<?php echo esc_attr((string) min($used, $limit)); ?>" aria-valuetext="<?php echo esc_attr($label); ?>">
+            <span class="tempel-workspace-quota__fill" style="width: <?php echo esc_attr((string) $percentage); ?>%" aria-hidden="true"></span>
+            <span class="tempel-workspace-quota__text" aria-hidden="true"><?php echo esc_html($label); ?></span>
+        </div>
+        <?php
     }
 
-    private function page_scan(): void
+    private function trend_watcher(): void
     {
-        $pages = get_posts(array('post_type' => 'page', 'post_status' => array('publish', 'draft', 'pending', 'private'), 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC'));
+        $dna = AI_DNA::settings();
+        $audience = trim((string) ($dna['dna_primary_customer'] ?? ''));
+        $need = trim((string) ($dna['dna_customer_situation'] ?? ''));
+        $recent = get_posts(array(
+            'post_type' => get_post_types(array('public' => true), 'names'),
+            'post_status' => 'publish',
+            'fields' => 'ids',
+            'posts_per_page' => 30,
+        ));
+        $counts = array();
+        if ($recent) {
+            $terms = wp_get_object_terms($recent, 'post_tag', array('fields' => 'all_with_object_id'));
+            foreach (is_wp_error($terms) ? array() : $terms as $term) {
+                $counts[$term->name] = ($counts[$term->name] ?? 0) + 1;
+            }
+        }
+        arsort($counts);
+        $trends = array_filter(array_map('trim', explode(',', (string) ($dna[AI_DNA::TREND_TAGS] ?? ''))));
+        $topics = array_slice(array_unique(array_merge($trends, array_keys($counts))), 0, 5);
         ?>
-        <section class="tempel-overview-scan" id="tempel-page-scan">
-            <header class="tempel-content-home__section-heading"><div><span class="tempel-content-home__number"><?php esc_html_e('Verdieping', 'tempel-settings'); ?></span><h2><?php esc_html_e('Bekijk één pagina grondig', 'tempel-settings'); ?></h2><p><?php esc_html_e('Ontvang een controleerbaar verbeterplan op basis van inhoud, SEO-data en bedrijfs-DNA.', 'tempel-settings'); ?></p></div></header>
-            <section class="tempel-ui-card tempel-optimization-start">
-                <div class="tempel-ui-field"><label for="tempel-optimization-page"><?php esc_html_e('Pagina', 'tempel-settings'); ?></label><select id="tempel-optimization-page"><option value=""><?php esc_html_e('Kies een pagina', 'tempel-settings'); ?></option><?php foreach ($pages as $page) : if (!current_user_can('edit_post', $page->ID)) continue; $status = get_post_status_object($page->post_status); ?><option value="<?php echo esc_attr((string) $page->ID); ?>"><?php echo esc_html($page->post_title !== '' ? $page->post_title : __('(Zonder titel)', 'tempel-settings')); ?><?php echo $page->post_status !== 'publish' && $status ? esc_html(' — ' . $status->label) : ''; ?></option><?php endforeach; ?></select></div>
-                <div class="tempel-ui-field"><label for="tempel-optimization-focus"><?php esc_html_e('Extra aandachtspunt', 'tempel-settings'); ?></label><textarea id="tempel-optimization-focus" rows="2" placeholder="<?php esc_attr_e('Optioneel, bijvoorbeeld: richt de pagina sterker op zakelijke beslissers.', 'tempel-settings'); ?>"></textarea></div>
-                <div><button type="button" class="button button-primary" id="tempel-optimization-start"><?php esc_html_e('Pagina scannen', 'tempel-settings'); ?></button></div><p id="tempel-optimization-message" class="tempel-ui-field__help" aria-live="polite"></p>
-                <div id="tempel-optimization-progress" class="tempel-ui-progress" hidden><div class="tempel-ui-progress__header"><strong id="tempel-optimization-phase"><?php esc_html_e('Scan voorbereiden', 'tempel-settings'); ?></strong><span id="tempel-optimization-percent">5%</span></div><progress max="100" value="5"></progress><p><?php esc_html_e('De pagina, ACF-velden, SEO-data en het bedrijfs-DNA worden gecontroleerd.', 'tempel-settings'); ?></p></div>
-            </section>
-            <section id="tempel-optimization-result" class="tempel-optimization-result" hidden><header class="tempel-optimization-result__header"><div><h2 id="tempel-optimization-title"><?php esc_html_e('Verbeterplan', 'tempel-settings'); ?></h2><p id="tempel-optimization-verdict"></p></div><a id="tempel-optimization-edit" class="button button-secondary" href="#" hidden><?php esc_html_e('Pagina bewerken', 'tempel-settings'); ?></a></header><div class="tempel-optimization-grid"><article class="tempel-ui-card"><h3><?php esc_html_e('Sterke punten', 'tempel-settings'); ?></h3><ul id="tempel-optimization-strengths"></ul></article><article class="tempel-ui-card"><h3><?php esc_html_e('Belangrijkste knelpunten', 'tempel-settings'); ?></h3><div id="tempel-optimization-issues" class="tempel-optimization-list"></div></article></div><article class="tempel-ui-card"><h3><?php esc_html_e('Concrete verbeteringen', 'tempel-settings'); ?></h3><div id="tempel-optimization-recommendations" class="tempel-optimization-list"></div></article><article class="tempel-ui-card"><h3><?php esc_html_e('Voorstellen per onderdeel', 'tempel-settings'); ?></h3><div id="tempel-optimization-rewrites" class="tempel-optimization-list"></div></article><article class="tempel-ui-card tempel-optimization-seo"><h3><?php esc_html_e('SEO-voorstel', 'tempel-settings'); ?></h3><dl id="tempel-optimization-seo"></dl></article></section>
+        <section class="tempel-ui-card">
+            <h2><?php esc_html_e('Schrijfideeën uit recente website-inhoud', 'tempel-settings'); ?></h2>
+            <p><?php esc_html_e('Schrijfideeën op basis van je DNA-trendtags, recente publicaties en klantbehoeften.', 'tempel-settings'); ?></p>
+            <?php if ($audience !== '') : ?><p><?php echo esc_html($audience); ?></p><?php endif; ?>
+            <?php if (!$topics && $need === '') : ?>
+                <p><?php esc_html_e('Vul de klantbehoeften in bij DNA of voeg tags toe aan publicaties om ideeën te zien.', 'tempel-settings'); ?></p>
+            <?php endif; ?>
+            <ul>
+                <?php foreach ($topics as $topic) :
+                    $idea = sprintf(__('Welke vragen hebben klanten over %s?', 'tempel-settings'), $topic);
+                    $this->trend_idea($idea);
+                endforeach;
+                if (!$topics && $need !== '') $this->trend_idea(__('Een praktische gids voor een veelvoorkomende klantvraag', 'tempel-settings'));
+                ?>
+            </ul>
         </section>
+        <?php
+    }
+
+    private function trend_idea(string $idea): void
+    {
+        $url = add_query_arg(array('page' => 'tempel-new-content', 'topic' => $idea), admin_url('admin.php'));
+        echo '<li><h3>' . esc_html($idea) . '</h3>';
+        if (AI_Assistant::can_use_studio_locally()) {
+            echo '<a class="button" href="' . esc_url($url) . '">' . esc_html__('Uitwerken in Canvas', 'tempel-settings') . '</a>';
+        }
+        echo '</li>';
+    }
+
+    private function blog_generator(): void
+    {
+        $topic = sanitize_text_field(wp_unslash($_GET['topic'] ?? ''));
+        ?>
+        <section id="tempel-blog-form" class="tempel-blog-form tempel-chat">
+                    <p class="tempel-chat__bubble" id="tempel-chat-type-question"><?php esc_html_e('Wat wil je maken?', 'tempel-settings'); ?></p>
+                    <div id="tempel-chat-types" class="tempel-chat__types" role="group" aria-labelledby="tempel-chat-type-question"></div>
+                    <input type="hidden" id="tempel-blog-target" value="" data-blog-label="<?php esc_attr_e('Blog', 'tempel-settings'); ?>">
+                    <button type="button" class="tempel-chat__bubble tempel-chat__bubble--reply" id="tempel-chat-type-reply" hidden></button>
+                    <div id="tempel-chat-description" hidden>
+                        <label class="tempel-chat__bubble" for="tempel-blog-topic"><?php esc_html_e('Waar moet het over gaan?', 'tempel-settings'); ?></label>
+                        <p id="tempel-chat-topic-reply" class="tempel-chat__bubble tempel-chat__bubble--reply" hidden></p>
+                        <input type="hidden" id="tempel-blog-search-question">
+                        <input type="hidden" id="tempel-blog-instruction">
+                        <div id="tempel-chat-history" class="tempel-chat-history" role="log"></div>
+                        <div id="tempel-blog-chat" hidden>
+                            <p id="tempel-blog-questions" class="tempel-chat__bubble tempel-chat__bubble--enter" aria-live="polite"></p>
+                        </div>
+                        <div id="tempel-blog-progress" class="tempel-chat__bubble" role="status" hidden><span id="tempel-blog-phase"><?php esc_html_e('Voorbereiden…', 'tempel-settings'); ?></span></div>
+                        <button type="button" class="tempel-chat__bubble tempel-chat__button" id="tempel-blog-open" hidden><?php esc_html_e('Open voorstel', 'tempel-settings'); ?> <span aria-hidden="true">↗</span></button>
+                        <div class="tempel-chat__dock">
+                            <div class="tempel-chat__composer">
+                                <textarea id="tempel-blog-topic" rows="2" required placeholder="<?php esc_attr_e('Beschrijf de inhoud die je wilt maken…', 'tempel-settings'); ?>"><?php echo esc_textarea($topic); ?></textarea>
+                                <textarea id="tempel-blog-reply" rows="2" maxlength="3000" aria-label="<?php esc_attr_e('Je antwoord', 'tempel-settings'); ?>" placeholder="<?php esc_attr_e('Schrijf je antwoord…', 'tempel-settings'); ?>" hidden></textarea>
+                                <div id="tempel-chat-revision" class="tempel-chat__revision" hidden>
+                                    <label class="screen-reader-text" for="tempel-chat-revision-text"><?php esc_html_e('Wat wil je aanpassen?', 'tempel-settings'); ?></label>
+                                    <textarea id="tempel-chat-revision-text" rows="2" maxlength="3000" placeholder="<?php esc_attr_e('Wat wil je aanpassen?', 'tempel-settings'); ?>"></textarea>
+                                </div>
+                                <div class="tempel-chat__actions">
+                                    <button type="button" class="tempel-chat__skip" id="tempel-chat-skip" hidden><?php esc_html_e('Overslaan', 'tempel-settings'); ?></button>
+                                    <button type="button" class="tempel-chat__send" id="tempel-blog-generate"><?php esc_html_e('Verder', 'tempel-settings'); ?></button>
+                                    <button type="button" class="tempel-chat__send" id="tempel-chat-revision-send" hidden><?php esc_html_e('Stuur wijziging', 'tempel-settings'); ?></button>
+                                </div>
+                            </div>
+                            <p id="tempel-blog-message" class="tempel-ui-field__help" aria-live="polite"></p>
+                        </div>
+                    </div>
+        </section>
+        <dialog id="tempel-blog-dialog" class="tempel-blog-dialog">
+            <form method="dialog" class="tempel-blog-dialog__shell">
+                <header><h2><?php esc_html_e('Content Canvas', 'tempel-settings'); ?></h2><button type="submit" formnovalidate class="tempel-blog-dialog__close" aria-label="<?php esc_attr_e('Sluiten', 'tempel-settings'); ?>">×</button></header>
+                <section id="tempel-blog-result" class="tempel-blog-result" hidden>
+                    <div class="tempel-blog-result__meta">
+                        <label for="tempel-blog-title"><?php esc_html_e('Titel', 'tempel-settings'); ?></label>
+                        <input id="tempel-blog-title" type="text" required>
+                        <p id="tempel-blog-excerpt" contenteditable="true"></p>
+                    </div>
+                    <div id="tempel-blog-featured"></div>
+                    <div class="tempel-content-canvas__bar"><strong><?php esc_html_e('Opbouw', 'tempel-settings'); ?></strong><select id="tempel-canvas-add-layout" hidden></select><button type="button" class="button button-secondary" id="tempel-canvas-add" hidden><?php esc_html_e('Onderdeel toevoegen', 'tempel-settings'); ?></button></div>
+                    <div id="tempel-blog-content" class="tempel-blog-result__content tempel-content-canvas"></div>
+                    <dl class="tempel-blog-result__seo"><div><dt><?php esc_html_e('SEO-titel', 'tempel-settings'); ?></dt><dd id="tempel-blog-seo-title" contenteditable="true"></dd></div><div><dt><?php esc_html_e('Metabeschrijving', 'tempel-settings'); ?></dt><dd id="tempel-blog-meta-description" contenteditable="true"></dd></div></dl>
+                    <div class="tempel-blog-result__actions"><button type="button" class="button button-secondary" id="tempel-blog-regenerate"><?php esc_html_e('Aanpassen', 'tempel-settings'); ?></button><button type="button" class="button button-secondary" id="tempel-blog-draft"><?php esc_html_e('Opslaan als concept', 'tempel-settings'); ?></button><button type="button" class="button button-primary" id="tempel-blog-publish"<?php if (Hub_Client::requires_publication_review()) echo ' hidden'; ?>><?php esc_html_e('Publiceren', 'tempel-settings'); ?></button></div>
+                    <p id="tempel-blog-save-message" class="tempel-ui-field__help" aria-live="polite"></p>
+                </section>
+            </form>
+        </dialog>
         <?php
     }
 
@@ -122,19 +199,19 @@ final class Overview_Settings extends Page
     {
         ?>
         <section class="tempel-site-audit" id="tempel-site-audit">
-            <header class="tempel-content-home__section-heading"><div><span class="tempel-content-home__number"><?php esc_html_e('Websitebreed', 'tempel-settings'); ?></span><h2><?php esc_html_e('Scan de hele website', 'tempel-settings'); ?></h2><p><?php esc_html_e('Controleer begrensd inhoud, SEO, afbeeldingen, links, fouten, snelheid en veiligheid. De lokale scan gebruikt geen AI-tokens en wijzigt niets.', 'tempel-settings'); ?></p></div></header>
-            <section class="tempel-ui-card tempel-site-audit-start">
-                <div><strong><?php esc_html_e('Maximaal 100 recente onderdelen en 15 interne links', 'tempel-settings'); ?></strong><p><?php esc_html_e('Zo blijft de scan voorspelbaar en licht. Voor consolefouten en echte Core Web Vitals is later een browsercrawler via de Hub nodig.', 'tempel-settings'); ?></p></div>
-                <button type="button" class="button button-primary" id="tempel-site-audit-start"><?php esc_html_e('Website scannen', 'tempel-settings'); ?></button>
+            <section class="tempel-ui-card tempel-site-audit-start" id="tempel-site-audit-intro">
+                <div><h2><?php esc_html_e('Scan SEO en website-inhoud', 'tempel-settings'); ?></h2><p><?php esc_html_e('Controleert SEO, koppen en links. Tempel Studio beoordeelt daarnaast maximaal tien gepubliceerde onderdelen op zoekintentie, inhoud en aansluiting bij het bedrijfs-DNA.', 'tempel-settings'); ?></p></div>
+                <button type="button" class="button button-primary" id="tempel-site-audit-start"><?php esc_html_e('Start SEO-scan', 'tempel-settings'); ?></button>
                 <p id="tempel-site-audit-message" class="tempel-ui-field__help" aria-live="polite"></p>
                 <div id="tempel-site-audit-progress" class="tempel-ui-progress" hidden><div class="tempel-ui-progress__header"><strong id="tempel-site-audit-phase"><?php esc_html_e('Scan voorbereiden', 'tempel-settings'); ?></strong><span id="tempel-site-audit-percent">5%</span></div><progress max="100" value="5"></progress></div>
+            </section>
+            <section id="tempel-site-audit-result" class="tempel-site-audit-result" hidden>
+                <header><div class="tempel-site-audit-score"><strong id="tempel-site-audit-score">0</strong><span>/ 100</span></div><div><h2><?php esc_html_e('SEO- en inhoudsverbeteringen', 'tempel-settings'); ?></h2><p id="tempel-site-audit-summary"></p></div></header>
+                <div id="tempel-site-audit-findings" class="tempel-site-audit-findings"></div>
+                <p id="tempel-site-audit-console-note" class="tempel-ui-field__help"></p>
             </section>
         </section>
         <?php
     }
 
-    private function area_label(string $area): string
-    {
-        return array('content' => __('Inhoud', 'tempel-settings'), 'findability' => __('Vindbaarheid', 'tempel-settings'), 'dna' => __('Bedrijfs-DNA', 'tempel-settings'))[$area] ?? __('Aandachtspunt', 'tempel-settings');
-    }
 }

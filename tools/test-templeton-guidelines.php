@@ -17,4 +17,4 @@ templeton_check(strpos($guidelines, "'writing_style'") !== false && strpos($guid
 templeton_check(strpos($guidelines, 'sanitize_textarea_field') !== false && strpos($guidelines, '16000') !== false, 'Administrator policy is sanitized and length limited');
 templeton_check(strpos($guidelines, 'page_workflow') !== false && strpos($guidelines, 'zoekintentie') !== false && strpos($guidelines, 'SEO-titel') !== false, 'Templeton contains the approved SEO page workflow');
 templeton_check(strpos($assistant, 'Templeton_Guidelines::instructions') !== false && substr_count($assistant, 'templeton_instructions(') >= 3, 'Every AI generation path receives Templeton policy');
-templeton_check(strpos(file_get_contents($root . '/src/views/overview-settings.php'), 'Templeton Engine') !== false, 'Templeton identity is presented on the shared editor overview');
+templeton_check(strpos(file_get_contents($root . '/src/views/overview-settings.php'), 'Tempel Studio Engine') !== false, 'Templeton identity is presented on the shared editor overview');

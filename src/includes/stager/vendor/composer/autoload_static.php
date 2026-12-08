@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit6b7a718f1b7b53a21b92507cfa57827a
+class ComposerStaticInitc5df512b09054995087a055cb61f9bf6
 {
     public static $files = array (
         'decc78cc4436b1292c6c0d151b19445c' => __DIR__ . '/..' . '/phpseclib/phpseclib/phpseclib/bootstrap.php',
@@ -39,9 +39,9 @@ class ComposerStaticInit6b7a718f1b7b53a21b92507cfa57827a
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit6b7a718f1b7b53a21b92507cfa57827a::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit6b7a718f1b7b53a21b92507cfa57827a::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit6b7a718f1b7b53a21b92507cfa57827a::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitc5df512b09054995087a055cb61f9bf6::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitc5df512b09054995087a055cb61f9bf6::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitc5df512b09054995087a055cb61f9bf6::$classMap;
 
         }, null, ClassLoader::class);
     }

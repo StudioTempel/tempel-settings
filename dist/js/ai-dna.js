@@ -124,22 +124,9 @@
             bar.value = value;
             if (percent) percent.textContent = value + '% · ' + elapsed + ' sec.';
         }
-        updateActivity(job, elapsed);
+        if (window.tempelUpdateActivity) window.tempelUpdateActivity(container.id, job);
     }
 
-    function updateActivity(job, elapsed) {
-        var items = document.querySelectorAll('#tempel-dna-progress .tempel-dna-activity li');
-        if (!items.length) return;
-        var active = Math.min(items.length - 1, Math.floor(elapsed / 7));
-        if (Number(job.progress || 0) >= 15) active = Math.max(active, 1);
-        if (job.indeterminate) active = Math.max(active, 4);
-        if (job.status === 'complete') active = items.length;
-
-        items.forEach(function (item, index) {
-            item.classList.toggle('is-complete', index < active || job.status === 'complete');
-            item.classList.toggle('is-active', index === active && job.status !== 'complete');
-        });
-    }
 
     function finishProgress() {
         var container = document.getElementById('tempel-dna-progress');

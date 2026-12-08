@@ -14,7 +14,7 @@ function widget_header($widget_id, $title, $type, $color, $total_value = null)
         <?php Widget::get_widget_icon(); ?>
     </div>
     <?php if ($widget_id === 'widget-conversion'):
-        $total_submissions = get_total_submissions();
+        $total_submissions = $total_value ?? get_total_submissions();
         ?>
         <div class="widget__total_conversion_value"><?= esc_html($total_submissions); ?></div>
     <?php elseif ($widget_id === 'widget-analytics'): ?>
@@ -22,9 +22,7 @@ function widget_header($widget_id, $title, $type, $color, $total_value = null)
     <?php endif; ?>
     <div class="widget__header">
         
-        <?php if ($widget_id === 'widget-conversion'):
-            $total_submissions = get_total_submissions();
-            ?>
+        <?php if ($widget_id === 'widget-conversion'): ?>
             <div class="widget__title">
                 <?php if ($total_submissions === 1) {
                     _e('Conversion', 'tempel-settings');

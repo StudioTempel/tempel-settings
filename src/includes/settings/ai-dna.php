@@ -7,6 +7,7 @@ final class AI_DNA
 {
     public const OPTION = 'tempel_ai_dna';
     public const PROPOSAL_OPTION = 'tempel_ai_dna_proposal';
+    public const TREND_TAGS = 'dna_trend_tags';
 
     public static function groups(): array
     {
@@ -82,7 +83,7 @@ final class AI_DNA
 
     public static function sanitize(array $input): array
     {
-        $output = array();
+        $output = array(self::TREND_TAGS => self::sanitize_tags((string) ($input[self::TREND_TAGS] ?? '')));
         foreach (self::fields() as $key => $field) {
             $value = sanitize_textarea_field(wp_unslash((string) ($input[$key] ?? '')));
             $output[$key] = self::limit($value, (int) $field['max']);
@@ -110,6 +111,10 @@ final class AI_DNA
     {
         $settings = $settings ?? self::settings();
         $parts = array();
+        $trends = trim((string) ($settings[self::TREND_TAGS] ?? ''));
+        if ($trends !== '') {
+            $parts[] = "Trendtags voor inhoudsideeën (onderwerpen, geen feitelijke claims):\n" . $trends;
+        }
         $last_group = '';
         foreach (self::fields() as $key => $field) {
             $group = (string) ($field['group'] ?? '');

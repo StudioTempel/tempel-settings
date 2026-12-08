@@ -12,9 +12,12 @@ final class DNA_Settings extends Page
     {
         $settings = AI_DNA::settings();
         $proposal = AI_DNA::proposal();
-        $inventory_post_types = array_filter(Content_Inventory::post_types(), static fn(array $item, string $key): bool => Content_Inventory::selected('post_types', $key) && (int) $item['count'] > 0, ARRAY_FILTER_USE_BOTH);
-        $inventory_acf = array_filter(Content_Inventory::acf_fields(), static fn(array $item, string $key): bool => !empty($item['supported']) && Content_Inventory::selected('acf_fields', $key), ARRAY_FILTER_USE_BOTH);
-        $inventory_seo = array_filter(Content_Inventory::seo_sources(), static fn(array $item, string $key): bool => !empty($item['detected']) && Content_Inventory::selected('seo', $key), ARRAY_FILTER_USE_BOTH);
+        $studio_enabled = AI_Assistant::can_use_studio_locally();
+        if ($studio_enabled) {
+            $inventory_post_types = array_filter(Content_Inventory::post_types(), static fn(array $item, string $key): bool => Content_Inventory::selected('post_types', $key) && (int) $item['count'] > 0, ARRAY_FILTER_USE_BOTH);
+            $inventory_acf = array_filter(Content_Inventory::acf_fields(), static fn(array $item, string $key): bool => !empty($item['supported']) && Content_Inventory::selected('acf_fields', $key), ARRAY_FILTER_USE_BOTH);
+            $inventory_seo = array_filter(Content_Inventory::seo_sources(), static fn(array $item, string $key): bool => !empty($item['detected']) && Content_Inventory::selected('seo', $key), ARRAY_FILTER_USE_BOTH);
+        }
         ?>
         <div class="tmpl_settings__wrap">
             <div class="tmpl_settings__page" id="tmpl_dna_settings">
@@ -29,8 +32,8 @@ final class DNA_Settings extends Page
                                 </div>
                             </header>
 
-                            <?php content_workflow('dna'); ?>
 
+                            <?php if ($studio_enabled) : ?>
                             <details class="tempel-ui-card tempel-dna-generator">
                                 <summary class="tempel-dna-generator__summary"><span><strong><?php esc_html_e('DNA-voorstel maken', 'tempel-settings'); ?></strong><small><?php esc_html_e('Analyseer de website en maak een voorstel voor alle hoofdstukken.', 'tempel-settings'); ?></small></span></summary>
                                 <div class="tempel-dna-generator__content">
@@ -50,25 +53,16 @@ final class DNA_Settings extends Page
                                 <div><button type="button" class="button button-primary" id="tempel-dna-generate"><?php esc_html_e('Voorstel maken', 'tempel-settings'); ?></button></div>
                                 <p id="tempel-dna-status" class="tempel-ui-field__help" aria-live="polite"></p>
                                 <div id="tempel-dna-progress" class="tempel-ui-progress tempel-dna-progress" hidden>
-                                    <span class="tempel-dna-engine"><?php echo esc_html('Templeton Engine ' . Templeton_Guidelines::ENGINE_VERSION); ?></span>
+                                    <span class="tempel-dna-engine"><?php echo esc_html('Tempel Studio Engine ' . Templeton_Guidelines::ENGINE_VERSION); ?></span>
                                     <div class="tempel-ui-progress__header"><strong class="tempel-ui-progress__phase"><?php esc_html_e('Onderzoek voorbereiden', 'tempel-settings'); ?></strong><span class="tempel-ui-progress__percent"></span></div>
                                     <progress max="100" value="5"></progress>
                                     <p class="tempel-ui-progress__message"><?php esc_html_e('Diep onderzoek kan enkele minuten duren. Je kunt deze pagina open laten staan.', 'tempel-settings'); ?></p>
-                                    <ol class="tempel-dna-activity" aria-label="<?php esc_attr_e('Onderdelen van het DNA-onderzoek', 'tempel-settings'); ?>">
-                                        <li data-step="profile"><?php esc_html_e('Websiteprofiel en basisgegevens', 'tempel-settings'); ?></li>
-                                        <li data-step="content"><?php esc_html_e('Pagina’s, berichten en publieke contenttypes', 'tempel-settings'); ?></li>
-                                        <li data-step="acf"><?php esc_html_e('ACF-velden en Flexible Content', 'tempel-settings'); ?></li>
-                                        <li data-step="topics"><?php esc_html_e('Categorieën, tags en terugkerende thema’s', 'tempel-settings'); ?></li>
-                                        <li data-step="audience"><?php esc_html_e('Doelgroep- en klantbehoeftesignalen', 'tempel-settings'); ?></li>
-                                        <li data-step="market"><?php esc_html_e('Marktontwikkelingen en actuele bronnen', 'tempel-settings'); ?></li>
-                                        <li data-step="positioning"><?php esc_html_e('Positionering, toon en onderscheidend vermogen', 'tempel-settings'); ?></li>
-                                        <li data-step="compose"><?php esc_html_e('DNA-voorstel en tags samenstellen', 'tempel-settings'); ?></li>
-                                    </ol>
                                 </div>
                                 <div id="tempel-dna-sources" class="tempel-dna-sources" hidden></div>
                                 </div>
                             </details>
 
+                            <?php endif; ?>
                             <form action="options.php" method="post">
                                 <?php settings_fields('tempel_dna_settings'); ?>
                                 <div id="tempel-dna-proposal-values" hidden>
@@ -104,12 +98,14 @@ final class DNA_Settings extends Page
                                     <div class="tempel-dna-group__content">
                                     <?php foreach (AI_DNA::fields() as $key => $field) : if (($field['group'] ?? '') !== $group_key) continue; ?>
                                         <div class="settings__field tempel-ai-dna-field" data-dna-field="<?php echo esc_attr($key); ?>"><div class="settings__field__inner">
-                                            <div class="settings__label__wrap tempel-dna-field-heading"><label for="tempel_dna_<?php echo esc_attr($key); ?>"><?php echo esc_html((string) $field['label']); ?><span class="label__desc"><?php echo esc_html((string) $field['help']); ?></span></label><div class="tempel-dna-field-actions"><label class="tempel-dna-reviewed"><input type="checkbox" name="<?php echo esc_attr(AI_DNA::OPTION); ?>[<?php echo esc_attr(AI_DNA::reviewed_key($key)); ?>]" value="1" <?php checked(!empty($settings[AI_DNA::reviewed_key($key)])); ?>><span><?php esc_html_e('Gecontroleerd', 'tempel-settings'); ?></span></label><button type="button" class="button-link tempel-dna-update-toggle" data-dna-key="<?php echo esc_attr($key); ?>"><?php esc_html_e('Bijwerken', 'tempel-settings'); ?></button></div></div>
+                                            <div class="settings__label__wrap tempel-dna-field-heading"><label for="tempel_dna_<?php echo esc_attr($key); ?>"><?php echo esc_html((string) $field['label']); ?><span class="label__desc"><?php echo esc_html((string) $field['help']); ?></span></label><div class="tempel-dna-field-actions"><label class="tempel-dna-reviewed"><input type="checkbox" name="<?php echo esc_attr(AI_DNA::OPTION); ?>[<?php echo esc_attr(AI_DNA::reviewed_key($key)); ?>]" value="1" <?php checked(!empty($settings[AI_DNA::reviewed_key($key)])); ?>><span><?php esc_html_e('Gecontroleerd', 'tempel-settings'); ?></span></label><?php if ($studio_enabled) : ?><button type="button" class="button-link tempel-dna-update-toggle" data-dna-key="<?php echo esc_attr($key); ?>"><?php esc_html_e('Bijwerken', 'tempel-settings'); ?></button><?php endif; ?></div></div>
+                                            <?php if ($studio_enabled) : ?>
                                             <div class="tempel-dna-update-panel" data-dna-panel="<?php echo esc_attr($key); ?>" hidden>
                                                 <label for="tempel_dna_change_<?php echo esc_attr($key); ?>"><?php esc_html_e('Wat is er gewijzigd?', 'tempel-settings'); ?></label>
                                                 <textarea id="tempel_dna_change_<?php echo esc_attr($key); ?>" rows="2" placeholder="<?php esc_attr_e('Bijvoorbeeld: we richten ons voortaan ook op zorgorganisaties.', 'tempel-settings'); ?>"></textarea>
                                                 <button type="button" class="button button-primary tempel-dna-update-run" data-dna-key="<?php echo esc_attr($key); ?>"><?php esc_html_e('Bijwerken uitvoeren', 'tempel-settings'); ?></button>
                                             </div>
+                                            <?php endif; ?>
                                             <div class="settings__input__wrap tempel-dna-field-controls">
                                                 <?php $tags_key = AI_DNA::tags_key($key); ?>
                                                 <label class="tempel-dna-tags" for="tempel_dna_<?php echo esc_attr($tags_key); ?>">
@@ -123,6 +119,17 @@ final class DNA_Settings extends Page
                                     </div>
                                 </details>
                                 <?php endforeach; ?>
+                                <details class="tempel-ui-card tempel-dna-fields tempel-dna-group">
+                                    <summary class="tempel-dna-group__summary">
+                                        <span class="tempel-dna-group__title"><strong><?php esc_html_e('Trends', 'tempel-settings'); ?></strong></span>
+                                    </summary>
+                                    <div class="tempel-dna-group__content">
+                                        <label class="tempel-dna-tags">
+                                            <span><?php esc_html_e('Trendtags', 'tempel-settings'); ?></span>
+                                            <input type="text" name="<?php echo esc_attr(AI_DNA::OPTION); ?>[<?php echo esc_attr(AI_DNA::TREND_TAGS); ?>]" value="<?php echo esc_attr((string) ($settings[AI_DNA::TREND_TAGS] ?? '')); ?>" placeholder="<?php esc_attr_e('Voeg een trend toe', 'tempel-settings'); ?>">
+                                        </label>
+                                    </div>
+                                </details>
                                 <div class="settings__form__footer"><div class="form__footer__inner"><?php submit_button(__('DNA opslaan', 'tempel-settings')); ?></div></div>
                             </form>
                             <aside class="tempel-content-next-step">

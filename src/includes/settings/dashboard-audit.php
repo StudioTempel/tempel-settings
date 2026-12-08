@@ -2,7 +2,7 @@
 
 namespace Tempel;
 
-/** Builds a lightweight, deterministic Templeton dashboard without spending AI tokens. */
+/** Builds a lightweight, deterministic Tempel Studio dashboard without spending AI tokens. */
 final class Dashboard_Audit
 {
     private const MAX_POSTS = 50;
@@ -63,7 +63,7 @@ final class Dashboard_Audit
 
         $opportunities = array();
         if ($missing_meta > 0) $opportunities[] = self::opportunity('findability', 90, __('Ontbrekende metabeschrijvingen', 'tempel-settings'), sprintf(_n('%d recent gepubliceerd onderdeel mist een metabeschrijving.', '%d recent gepubliceerde onderdelen missen een metabeschrijving.', $missing_meta, 'tempel-settings'), $missing_meta), __('Content bekijken', 'tempel-settings'), admin_url('edit.php?post_status=publish'));
-        if (!$seo_fields) $opportunities[] = self::opportunity('findability', 88, __('Geen SEO-bron actief', 'tempel-settings'), __('Templeton kan titels en metabeschrijvingen nog niet betrouwbaar inventariseren.', 'tempel-settings'), __('Bronnen beheren', 'tempel-settings'), admin_url('admin.php?page=tempel-content-inventory'));
+        if (!$seo_fields) $opportunities[] = self::opportunity('findability', 88, __('Geen SEO-bron actief', 'tempel-settings'), __('Tempel Studio kan titels en metabeschrijvingen nog niet betrouwbaar inventariseren.', 'tempel-settings'), __('Bronnen beheren', 'tempel-settings'), admin_url('admin.php?page=tempel-content-inventory'));
         if ($dna_filled < $dna_total) $opportunities[] = self::opportunity('dna', 86, __('Bedrijfs-DNA is nog niet compleet', 'tempel-settings'), sprintf(__('%1$d van %2$d onderdelen zijn ingevuld.', 'tempel-settings'), $dna_filled, $dna_total), __('DNA aanvullen', 'tempel-settings'), admin_url('admin.php?page=tempel-dna-settings'));
         elseif ($dna_reviewed < $dna_total) $opportunities[] = self::opportunity('dna', 72, __('Controleer het gegenereerde DNA', 'tempel-settings'), sprintf(__('%1$d van %2$d antwoorden zijn door een mens gecontroleerd.', 'tempel-settings'), $dna_reviewed, $dna_total), __('DNA controleren', 'tempel-settings'), admin_url('admin.php?page=tempel-dna-settings'));
         if ($thin > 0) $opportunities[] = self::opportunity('content', 68, __('Dunne of lege inhoud', 'tempel-settings'), sprintf(_n('%d recent onderdeel bevat erg weinig gewone paginatekst.', '%d recente onderdelen bevatten erg weinig gewone paginatekst.', $thin, 'tempel-settings'), $thin), __('Pagina bekijken', 'tempel-settings'), admin_url('admin.php?page=tempel-settings#tempel-page-scan'));

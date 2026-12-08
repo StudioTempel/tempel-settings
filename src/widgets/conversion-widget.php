@@ -29,10 +29,10 @@ class Conversion_Widget extends Widget
     function widget_markup()
     {
         $forms_submissions = get_conversion_items();
-        $total_submissions = get_total_submissions();
+        $total_submissions = get_total_submissions($forms_submissions);
         
         ?>
-        <?php widget_header($this->widget_id, $this->title, $this->type, $this->color); ?>
+        <?php widget_header($this->widget_id, $this->title, $this->type, $this->color, $total_submissions); ?>
         <div class="widget__content">
             <div class="widget__content__inner">
                 <?php if ($forms_submissions && count($forms_submissions) > 0) : ?>

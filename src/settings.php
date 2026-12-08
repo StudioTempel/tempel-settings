@@ -20,6 +20,7 @@ require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/security-lock.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/sensitive-files.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/form-entry-retention.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/plugin-install-notifier.php';
+require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/plugin-upload-drop-zone.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/email-login-verification.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/dropbox-backup.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/stager.php';
@@ -31,6 +32,8 @@ require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/style-guide.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/templeton-guidelines.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/ai-dna.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/hub-client.php';
+require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/hub-backup.php';
+require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/csp-reporting.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/ai-assistant.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/compact-publish-box.php';
 
@@ -48,8 +51,10 @@ if(!class_exists('Settings')) {
             new PHP_Security();
             new Security_Lock_Auto_Reenable();
             new Hub_Client();
-            new AI_Assistant();
-            new Site_Audit();
+            new Hub_Backup();
+            new Csp_Reporting();
+            $ai_assistant = new AI_Assistant();
+            new Site_Audit($ai_assistant);
             new Style_Guide();
 
             if(sanitize_checkbox_value(return_option('tmpl_settings', 'compact_publish_box'))) {

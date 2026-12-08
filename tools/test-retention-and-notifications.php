@@ -178,6 +178,10 @@ namespace Tempel {
     \check($conversion_items[0]['submissions'] === 12 && $conversion_items[1]['submissions'] === 3, 'Conversion counts remain separate from the result list');
     \check($conversion_items[0]['link'] === 'https://example.test/wp-admin/admin.php?page=gf_entries&view=entries&id=6', 'Conversion item links to the matching Gravity Forms entries');
 
+    \check(get_total_submissions($conversion_items) === 15 && count(\GFAPI::$queries) === 2, 'Conversion total reuses the existing counts without querying Gravity Forms again');
+    \check(get_total_submissions(array()) === 0 && count(\GFAPI::$queries) === 2, 'An empty conversion list does not trigger a recount');
+    \check(get_total_submissions() === 15 && count(\GFAPI::$queries) === 4, 'Total-only callers still count each selected form once');
+
     $GLOBALS['options']['tmpl_settings']['gf_antispam_min_seconds'] = '3';
     $antispam = new GF_Simple_Antispam();
     \check(str_contains(GF_Simple_Antispam::honeypot_css(), '.gform_validation_container') && str_contains(GF_Simple_Antispam::honeypot_css(), 'display:none!important'), 'Antispam always hides the Gravity Forms honeypot');

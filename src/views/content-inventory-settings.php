@@ -18,9 +18,8 @@ final class Content_Inventory_Settings extends Page
         <div class="tmpl_settings__wrap"><div class="tmpl_settings__page" id="tmpl_content_inventory"><div class="tmpl_settings__inner">
             <?php settings_navigation(); ?>
             <main class="settings__body"><div class="body__inner tempel-ui-page">
-                <header class="tempel-ui-page-header"><div><h1><?php esc_html_e('Inhoud website', 'tempel-settings'); ?></h1><p><?php esc_html_e('Bepaal welke openbare content en metadata Templeton mag gebruiken voor analyses en teksten.', 'tempel-settings'); ?></p></div></header>
+                <header class="tempel-ui-page-header"><div><h1><?php esc_html_e('Inhoud website', 'tempel-settings'); ?></h1><p><?php esc_html_e('Bepaal welke openbare content en metadata Tempel Studio mag gebruiken voor analyses en teksten.', 'tempel-settings'); ?></p></div></header>
 
-                <?php content_workflow('inventory'); ?>
 
                 <div class="tempel-content-summary">
                     <div><strong><?php echo esc_html((string) count($post_types)); ?></strong><span><?php esc_html_e('contenttypes', 'tempel-settings'); ?></span></div>
@@ -68,7 +67,7 @@ final class Content_Inventory_Settings extends Page
                     <div class="settings__form__footer"><div class="form__footer__inner"><?php submit_button(__('Inventaris opslaan', 'tempel-settings')); ?></div></div>
                 </form>
                 <aside class="tempel-content-next-step">
-                    <div><strong><?php esc_html_e('Volgende stap: maak het bedrijfs-DNA', 'tempel-settings'); ?></strong><p><?php esc_html_e('Templeton gebruikt de gekozen bronnen om een voorstel voor merk, doelgroep en schrijfstijl te maken.', 'tempel-settings'); ?></p></div>
+                    <div><strong><?php esc_html_e('Volgende stap: maak het bedrijfs-DNA', 'tempel-settings'); ?></strong><p><?php esc_html_e('Tempel Studio gebruikt de gekozen bronnen om een voorstel voor merk, doelgroep en schrijfstijl te maken.', 'tempel-settings'); ?></p></div>
                     <a class="button button-secondary" href="<?php echo esc_url(admin_url('admin.php?page=tempel-dna-settings')); ?>"><?php esc_html_e('Naar DNA', 'tempel-settings'); ?></a>
                 </aside>
             </div></main>

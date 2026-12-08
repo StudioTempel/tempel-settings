@@ -200,6 +200,10 @@ class Dropbox_Backup
 
     public function sync_schedule(): void
     {
+        if (class_exists(Hub_Backup::class) && Hub_Backup::confirmed()) {
+            $this->clear_schedule();
+            return;
+        }
         if (is_multisite() && !is_main_site()) {
             $this->clear_schedule();
             return;
@@ -371,6 +375,9 @@ class Dropbox_Backup
 
     public function run(): void
     {
+        if (class_exists(Hub_Backup::class) && Hub_Backup::confirmed()) {
+            return;
+        }
         if ((is_multisite() && !is_main_site()) || get_transient(self::LOCK_KEY)) {
             return;
         }

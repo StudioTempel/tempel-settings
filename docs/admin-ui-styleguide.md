@@ -91,6 +91,13 @@ Respecteer altijd `prefers-reduced-motion`.
 
 ## Componenten
 
+Gebruik `tempel-ui-page` binnen de gedeelde Tempel-navigatie. Begin elk scherm
+met `tempel-ui-page-header`. Gebruik `tempel-ui-section-heading` voor een
+sectie, `tempel-ui-card` voor een gegroepeerd onderdeel, `tempel-ui-actions`
+voor de knoppenrij en `tempel-ui-notice` voor feedback. Gebruik de primaire
+knop voor de hoofdactie en de secundaire knop voor ondersteunende acties.
+Controleer beide thema’s en een smalle weergave bij aanpassingen.
+
 ### Paginaheader
 
 Bevat een paginatitel, één zin toelichting en optioneel één primaire actie. Geen

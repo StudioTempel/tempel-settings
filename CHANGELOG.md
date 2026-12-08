@@ -1,5 +1,281 @@
 # Changelog
 
+## 4.21.11
+
+- Stager gebruikt phpseclib 3.0.58 met de beveiligingsfix voor begrensde verwerking van versleutelde sleutels.
+
+## 4.21.10
+
+
+- De Hub-status kan een volledige WordPress-inventaris met beschikbare updates ontvangen, dagelijks en na softwarewijzigingen.
+
+- Sleep een plugin-zip direct naar het scherm Nieuwe plugin toevoegen. WordPress verzorgt de installatie en eventuele vervanging.
+
+## 4.21.9
+
+- Centrale back-ups uploaden rechtstreeks naar Dropbox via tijdelijke links per deel.
+
+
+## 4.21.8
+
+- De AI-editor vraagt Hub-configuratie pas op in een geschikte berichteditor. Bij uitgeschakeld Tempel Studio vervallen de AI- en Canvas-bediening en bijbehorende zware scripts.
+
+## 4.21.7
+
+- Lokale Dropbox-back-ups worden weer ingepland zodra de Hub-koppeling of centrale planning wordt uitgezet.
+- De handmatige Hub-controle plant een achtergrondtaak in.
+- Configuratie vernieuwen meldt succes na een geldig live antwoord.
+
+## 4.21.6
+
+- De plugin ondersteunt centraal aangestuurde back-ups via StudioTempel Hub.
+
+## 4.21.5
+
+- StudioTempel Hub gebruikt hub.studiotempel.nl. Bestaande koppelingen op crm.studiotempel.nl verhuizen met behoud van hun site-ID en sleutel.
+
+## 4.21.4
+
+- Dropbox-back-ups staan onder Instellingen en zijn vanuit Tempel Hub bereikbaar.
+
+## 4.21.3
+
+- Templeton heet voortaan Tempel Studio en de engine heet Tempel Studio Engine.
+
+## 4.21.2
+
+- Templeton en de AI-knoppen bij ACF staan standaard uit. De automatische CRM-koppeling blijft actief.
+
+## 4.21.1
+
+- Tempel Hub bundelt de CSP-sync, lokale schakelaars voor Templeton en ACF-schrijfhulp, de CRM-status en versies van Tempel en Breeze.
+
+## 4.21.0
+
+- Tempel Hub ontvangt dagelijkse, opgeschoonde CSP-bezoekersrapporten over scripts en workers, inclusief lege dagrapporten.
+
+## 4.20.16
+
+- Templeton controleert toegestane AI-rollen en sluit wachtwoordbeveiligde inhoud uit van optimalisatie.
+- Per site kan één scan tegelijk draaien. Statusopslag is begrensd en Canvas-schema’s worden alleen geladen op Nieuwe content.
+
+## 4.20.15
+
+- De conversiewidget hergebruikt de tellingen per formulier, bestelling en berichttype voor het dashboardtotaal.
+
+## 4.20.14
+
+- SEO-voorstellen kunnen via Toepassen en één expliciete bevestiging worden doorgevoerd. Uitleg is een tekstlink zonder icoon.
+
+## 4.20.13
+
+- Uitleg staat naast de bevinding. Bij lege SEO-velden toont Tempel alleen het voorstel. Opgeslagen SEO-voorstellen kunnen na expliciete controle vanuit Optimaliseren worden toegepast.
+
+## 4.20.12
+
+- De SEO-scan beoordeelt een steekproef van gepubliceerde inhoud op zoekintentie, redactionele kwaliteit en bedrijfs-DNA.
+- Verbeterpunten hebben elk een eigen voorstelknop en compacte links voor negeren en bekijken.
+
+## 4.20.11
+
+- Content Canvas gebruikt de klassieke WordPress-editor voor hoofdtekst en ACF-WYSIWYG-velden.
+
+## 4.20.10
+
+- Content Canvas heeft een titelveld, een visuele tekstbewerker en WordPress-mediakeuze voor uitgelichte afbeeldingen, ACF-afbeeldingen en galerijen.
+
+## 4.20.9
+
+- Templeton gebruikt een doorlopende lijn onder de tabs en een schermhoge zijbalk. Opnieuw scannen staat compact rechtsboven in Optimaliseren.
+
+## 4.20.8
+
+- De zijbalk begint naast de paginatitel en toont het maandelijkse tokenverbruik bovenaan. Een lijn scheidt de Templeton-tabs van de inhoud.
+
+## 4.20.7
+
+- Content Canvas toont bewerkbare ACF-blokvelden, inclusief ondersteunde gekloonde velden, en laat beschikbare voorsteltekst zien als oude blokvelden leeg zijn.
+- Chatberichten links en rechts gebruiken dezelfde lettergrootte. De gele Engine-indicator wisselt sneller tussen analyseonderwerpen.
+
+## 4.20.6
+
+- Eigen chatberichten krijgen een gele tint. De AI-limietbalk krijgt een zichtbare achtergrond in beide thema’s.
+
+## 4.20.5
+
+- Templeton-vragen en antwoorden verschijnen in chatballonnen. De gesprekkenlijst krijgt een transparante kolom aan de rechterkant.
+
+## 4.20.4
+
+- Nieuwe content heeft een vaste invoerbalk, rustigere chatberichten en een vernieuwde zijbalk met recente gesprekken.
+- De AI-limiet staat naast de Templeton-tabs en heeft een zichtbare achtergrond.
+
+## 4.20.3
+
+- Analyse en voorstel verschijnen als compacte chatberichten. Aanpassingen gaan via een nieuw bericht in hetzelfde gesprek.
+
+## 4.20.2
+
+- Nieuwe content toont geanimeerde chatberichten, met één vervolgvraag tegelijk en een optie om elke vraag over te slaan.
+- De uitgebreide analyse verschijnt automatisch tijdens de voortgang.
+
+## 4.20.1
+
+- Templeton toont een compacte balk voor de AI-limiet van de website.
+- Nieuwe content begint met een keuze uit contenttypes en vraagt daarna in de chat om een beschrijving en eventuele verduidelijking.
+
+## 4.20.0
+
+- Templeton krijgt een directe Canvas-chat, recente gesprekken, optimalisaties en een indicator voor het AI-maandbudget.
+
+## 4.19.3
+
+- Tabs staan lager en volgen de breedte van de pagina-inhoud. DNA krijgt trendtags voor Canvas en Trend watcher.
+
+## 4.19.2
+
+- DNA, Velden en Stijl hebben eigen Templeton-tabs. Velden en Stijl zijn alleen toegankelijk voor beheerders.
+
+## 4.19.1
+
+- Herstelrelease voor de nieuwe navigatie met een gecontroleerd PHP-startbestand.
+
+## 4.19.0
+
+- Templeton, Instellingen en Gereedschap hebben eigen navigatietabs. Templeton krijgt aparte schermen voor optimalisatie, content en schrijfideeën.
+
+## 4.18.7
+
+- Onder de laadbalk schuiven acht korte analyseonderwerpen één voor één voorbij.
+
+## 4.18.6
+
+- Analysestappen staan onder elkaar en krijgen een vinkje zodra ze zijn afgerond. De doorlopende laadbalk blijft zichtbaar tijdens de analyse.
+
+## 4.18.5
+
+- Doorlopende laadanimatie met verticaal wisselende analyseonderwerpen.
+
+## 4.18.4
+
+- Analyses tonen één actuele stap met een doorlopende loader zonder percentage.
+
+## 4.18.3
+
+- Bedrijfs-DNA, SEO-scan en Content Canvas tonen optioneel de actuele analysestappen en hoe bronnen worden gecombineerd. De uitgebreide weergave staat standaard aan.
+
+## 4.18.2
+
+- Canvas vraagt om ontbrekende informatie voordat het een contentvoorstel maakt.
+- De Hub kan conceptopslag en menselijke controle vereisen. SEO-voorstellen blijven apart bewaard voor beoordeling.
+
+## 4.18.1
+
+- Verplicht voor pagina's een rijke opbouw van meerdere inhoudelijke Flexible Content-blokken.
+- Geeft header-, introductie-, bewijs-, inhouds- en actieblokken gericht mee in de Templeton-opdracht.
+- Sorteert Flexible Content-doelen op rijkdom en toont aantal en namen van beschikbare layouts in de keuze.
+- Toont WYSIWYG-velden direct als visuele editor in plaats van als HTML-tekst.
+- Blokkeert het opslaan van te summiere voorstellen of pagina's zonder complete SEO-titel en metabeschrijving.
+
+## 4.18.0
+
+- Breidt de contentgenerator uit met een moderne visuele Content Canvas voor pagina's en andere publieke onderdelen.
+- Leest beschikbare ACF Flexible Content-layouts en ondersteunde subvelden rechtstreeks uit de website.
+- Laat redacteuren voorgestelde blokken herschikken, bewerken, verwijderen en toevoegen voordat er iets wordt opgeslagen.
+- Schrijft goedgekeurde blokken terug naar het juiste ACF-veld en toont afbeeldingen en relaties bewust als handmatige placeholders.
+- Ondersteunt ook geneste ACF-groepen en repeaters, inclusief rijen toevoegen en verwijderen in het Canvas.
+- Behoudt de rustige begeleide invoer en de keuze tussen concept opslaan en bewust publiceren.
+
+## 4.17.0
+
+- Voegt een begeleide bloggenerator toe op het Templeton-overzicht.
+- Gebruikt bestaande blogs, ACF/Flexible Content, Tempel DNA en centrale Templeton-regels als context.
+- Toont altijd eerst een compleet voorstel met inhoud en SEO-data.
+- Laat bevoegde redacteuren daarna bewust kiezen tussen opslaan als concept of direct publiceren.
+
+## 4.16.13
+
+- Genereert bij het openen van een scanonderdeel niet langer automatisch AI-voorstellen.
+- Voegt per relevant onderdeel één duidelijke knop ‘Genereer oplossing’ toe.
+- Behoudt daarna de mogelijkheid om het gegenereerde SEO-voorstel direct veilig toe te passen.
+
+## 4.16.12
+
+- Voegt een veilige knop ‘Direct toepassen’ toe voor gegenereerde SEO-titels en metabeschrijvingen.
+- Schrijft alleen naar het juiste veld van een ondersteunde actieve SEO-plugin en controleert altijd bewerkrechten.
+- Laat inhoudelijke voorstellen ongemoeid wanneer het juiste content- of ACF-veld niet betrouwbaar kan worden bepaald.
+
+## 4.16.11
+
+- Verwerkt automatische voorstellen veilig direct wanneer ook de herstart van WP-Cron blijft wachten.
+- Gebruikt duidelijkere voortgangsteksten voor het maken van voorstellen.
+
+## 4.16.10
+
+- Herstart een vastgelopen automatische voorsteltaak één keer veilig via de WordPress-cronrunner.
+
+## 4.16.9
+
+- Toont steeds de acties van één geopend onderdeel en klapt andere onderdelen automatisch in.
+- Genereert bij het openen direct alle beschikbare voorstellen met één AI-opdracht per onderdeel.
+- Verwijdert losse genereerknoppen en voorkomt AI-verbruik voor onderdelen die niet worden geopend.
+
+## 4.16.8
+
+- Bundelt SEO-resultaten per pagina of ander gepubliceerd onderdeel in rustige uitklapbare groepen.
+- Toont het onderdeeltype en aantal verbeterpunten één keer in de groepskop.
+- Verplaatst de bewerklink naar de groep zodat deze niet bij iedere losse taak wordt herhaald.
+
+## 4.16.7
+
+- Toont bij gegenereerde SEO-titels en metabeschrijvingen de huidige en voorgestelde tekst naast elkaar.
+
+## 4.16.6
+
+- Verplaatst de uitgebreide taaksuggestie naar een rustig informatiebolletje rechtsboven.
+
+## 4.16.5
+
+- Metabeschrijvingen worden vanuit de scan gericht gegenereerd op basis van de gepubliceerde pagina-inhoud, ACF, zoekintentie en het bedrijfs-DNA.
+- De generator bewaakt een natuurlijke SEO-lengte, verzint geen feiten en belooft geen zoekposities.
+- Verbergt de technische SEO-pluginbron in de taakweergave voor een rustiger resultaat.
+
+## 4.16.4
+
+- Toont bij iedere paginataak ook het type gepubliceerde onderdeel.
+- Vervangt de passieve knop ‘Opgelost’ door gerichte hulp zoals ‘Metabeschrijving genereren’, ‘SEO-titel genereren’ en ‘Oplossing genereren’.
+- Laat voorstellen veilig naast de taak zien zonder de website automatisch te wijzigen.
+- Benoemt de werkelijk gebruikte SEO-bron, zoals Yoast SEO, in plaats van het algemene ‘SEO-plugin’.
+
+## 4.16.3
+
+- Maakt iedere pagina-afwijking een losse taak met de betreffende paginatitel en bewerklink.
+- Gebruikt `Websitebreed` alleen nog voor controles die daadwerkelijk over de hele site of configuratie gaan.
+- Splitst dubbele SEO-titels op per betrokken pagina en toont aantallen en tekstlengtes per taak.
+- Verhoogt de begrensde resultatenlijst zodat afzonderlijke paginataken niet na 24 bevindingen verdwijnen.
+- Laat de technische `WP_DEBUG_DISPLAY`-waarschuwing buiten de SEO-scan; operationele beveiligingssignalen horen bij Status & logboek.
+
+## 4.16.2
+
+- Start de SEO-scan direct via de WordPress-cronrunner, ook wanneer normaal bezoek de cron niet activeert.
+- Probeert een vastgelopen wachtrijtaak één keer veilig opnieuw te starten tijdens het volgen van de voortgang.
+- Voorkomt dat dezelfde SEO-scan gelijktijdig dubbel wordt uitgevoerd.
+
+## 4.16.1
+
+- Maakt SEO het duidelijke startpunt van Templeton met één gerichte SEO-scan.
+- Presenteert de controle als een senior SEO-beoordeling met geprioriteerde, concrete verbeteracties.
+- Controleert aanvullend de lengte van SEO-titels en metabeschrijvingen en plaatst SEO-signalen bij gelijke prioriteit bovenaan.
+- Benoemt helder wat zonder Search Console en Analytics nog niet betrouwbaar kan worden gemeten.
+
+## 4.16.0
+
+- Vereenvoudigt het Templeton-overzicht tot één websitebrede scanknop met één overzicht van inzichten en verbeteringen.
+- Breidt de begrensde lokale scan uit met positionering, aanbod, CTA-consistentie, contactverwachtingen, kopstructuur, toegankelijke linknamen, taalherhaling en onderbouwing van resultaatclaims.
+- Geeft iedere bevinding een concrete suggestie, bron en zekerheid: vastgesteld, aanwijzing of hypothese.
+- Benoemt expliciet welke metingen nog ontbreken, waaronder mobiel gedrag, browserconsole, Core Web Vitals, Search Console, Analytics en leadkwaliteit.
+- Houdt de scan adviserend, zonder automatische contentwijzigingen en zonder AI-tokenverbruik.
+
 ## 4.15.0
 
 - Rapporteert de Tempel-versie en de installatie-, activatie- en versiestatus van Breeze veilig aan Tempel CRM.

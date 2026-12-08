@@ -1,13 +1,13 @@
 .tmpl_settings__wrap .settings__input__wrap input.settings-input-light {
-    color: #fff;
-    background-color: #222;
-    border: 1px solid #383838;
+    color: var(--tempel-ui-color-text);
+    background-color: var(--tempel-ui-color-surface-raised);
+    border: 1px solid var(--tempel-ui-control-border);
 }
 
 .tmpl_settings__wrap .settings__input__wrap input.settings-input-code {
-    color: #fff;
-    background-color: #000;
-    border: 1px solid #292929;
+    color: var(--tempel-ui-color-text);
+    background-color: var(--tempel-ui-color-canvas);
+    border: 1px solid var(--tempel-ui-control-border);
     font-family: monospace;
 }
 
@@ -36,33 +36,33 @@
 }
 
 .tmpl_settings__wrap .settings__input__wrap input[type="number"] {
-    color: #fff;
-    background-color: #2b2b2b;
-    border: 1px solid #444;
+    color: var(--tempel-ui-color-text);
+    background-color: var(--tempel-ui-color-surface-raised);
+    border: 1px solid var(--tempel-ui-control-border);
 }
 
 .tmpl_settings__wrap .settings__input__wrap select.settings__input,
 .tmpl_settings__wrap .settings__input__wrap select {
-    color: #fff !important;
-    background-color: #2b2b2b !important;
-    border-color: #444 !important;
+    color: var(--tempel-ui-color-text) !important;
+    background-color: var(--tempel-ui-color-surface-raised) !important;
+    border-color: var(--tempel-ui-control-border) !important;
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75L9 11.25L13.5 6.75' fill='none' stroke='%23ffffff' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-image: var(--tempel-ui-select-arrow) !important;
     background-position: right 18px center !important;
     background-repeat: no-repeat !important;
     padding-right: 48px !important;
 }
 
 .tmpl_settings__wrap .settings__input__wrap select option {
-    color: #fff;
-    background-color: #2b2b2b;
+    color: var(--tempel-ui-color-text);
+    background-color: var(--tempel-ui-color-surface-raised);
 }
 
 .tmpl_settings__wrap .settings__input__wrap .select2-container--default .select2-selection--single,
 .tmpl_settings__wrap .settings__input__wrap .select2-container--default .select2-selection--multiple {
-    color: #fff !important;
-    background-color: #2b2b2b !important;
-    border-color: #444 !important;
+    color: var(--tempel-ui-color-text) !important;
+    background-color: var(--tempel-ui-color-surface-raised) !important;
+    border-color: var(--tempel-ui-control-border) !important;
     min-height: 48px !important;
     padding: 0 48px 0 18px !important;
     border-radius: 16px !important;
@@ -73,7 +73,7 @@
 .tmpl_settings__wrap .settings__input__wrap .select2-container--default .select2-selection--single .select2-selection__rendered,
 .tmpl_settings__wrap .settings__input__wrap .select2-container--default .select2-selection--multiple .select2-selection__rendered,
 .tmpl_settings__wrap .settings__input__wrap .select2-container--default .select2-selection__placeholder {
-    color: #fff !important;
+    color: var(--tempel-ui-color-text) !important;
     line-height: 1.2 !important;
     padding: 0 !important;
 }
@@ -92,23 +92,23 @@
     margin: -9px 0 0 -9px !important;
     top: 50% !important;
     width: 18px !important;
-    background-image: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75L9 11.25L13.5 6.75' fill='none' stroke='%23ffffff' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-image: var(--tempel-ui-select-arrow) !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
 }
 
-body.wp-admin .select2-container--default .select2-dropdown {
-    color: #fff;
-    background-color: #2b2b2b;
-    border-color: #444;
+body.wp-admin.tempel-settings-admin .select2-container--default .select2-dropdown {
+    color: var(--tempel-ui-color-text);
+    background-color: var(--tempel-ui-color-surface-raised);
+    border-color: var(--tempel-ui-control-border);
 }
 
-body.wp-admin .select2-container--default .select2-results__option--selected {
+body.wp-admin.tempel-settings-admin .select2-container--default .select2-results__option--selected {
     color: #000;
     background-color: #f3f438;
 }
 
-body.wp-admin .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+body.wp-admin.tempel-settings-admin .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
     color: #000;
     background-color: #f3f438;
 }

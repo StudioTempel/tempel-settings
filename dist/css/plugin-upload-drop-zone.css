@@ -1,0 +1,21 @@
+.tempel-plugin-upload-drop-zone {
+    margin: 16px 0;
+    padding: 18px;
+    border: 2px dashed #8c8f94;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.tempel-plugin-upload-drop-zone.is-dragging {
+    border-color: currentColor;
+    outline: 1px solid currentColor;
+}
+
+.tempel-plugin-upload-drop-zone span:not(:empty) {
+    display: block;
+    margin-top: 6px;
+}
+
+.show-upload-view .tempel-plugin-upload-drop-zone {
+    display: none;
+}

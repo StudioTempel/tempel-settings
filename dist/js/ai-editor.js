@@ -313,8 +313,8 @@
         panel.id = 'tempel-ai-panel';
         panel.className = 'tempel-ai-panel';
         panel.hidden = true;
-        panel.setAttribute('aria-label', 'Tempel AI');
-        panel.innerHTML = '<header><h2>Tempel AI</h2><button type="button" id="tempel-ai-close" aria-label="Sluiten">×</button></header>' +
+        panel.setAttribute('aria-label', 'Tempel Studio');
+        panel.innerHTML = '<header><h2>Tempel Studio</h2><button type="button" id="tempel-ai-close" aria-label="Sluiten">×</button></header>' +
             '<p id="tempel-ai-target" class="tempel-ai-target">Nog geen veld gekozen</p>' +
             '<div class="tempel-ai-field"><label for="tempel-ai-action">Actie</label><select id="tempel-ai-action">' + actions + '</select></div>' +
             '<div class="tempel-ai-field"><label for="tempel-ai-instruction">Opdracht</label><textarea id="tempel-ai-instruction" rows="2" placeholder="Bijvoorbeeld: vriendelijk, duidelijk en op B1-niveau"></textarea></div>' +
@@ -323,19 +323,21 @@
             '<div class="tempel-ai-field"><label for="tempel-ai-result">Voorbeeld</label><div id="tempel-ai-result" class="tempel-ai-result" contenteditable="true" role="textbox" aria-multiline="true"></div></div><button type="button" class="button" id="tempel-ai-apply" disabled>Terugplaatsen in gekozen veld</button>';
         document.body.appendChild(launcher);
         document.body.appendChild(panel);
-        bindAcfEditors();
-        enhanceAcfFields(document);
-        addClassicEditorButton();
-        if (typeof acf !== 'undefined' && acf.addAction) {
-            acf.addAction('append', function (element) { enhanceAcfFields(element && element[0] ? element[0] : element); });
-        }
-        new MutationObserver(function (mutations) {
-            mutations.forEach(function (mutation) {
-                Array.prototype.forEach.call(mutation.addedNodes, function (node) {
-                    if (node.nodeType === 1) enhanceAcfFields(node);
+        if (tempelAI.acfEditorEnabled === true) {
+            bindAcfEditors();
+            enhanceAcfFields(document);
+            if (typeof acf !== 'undefined' && acf.addAction) {
+                acf.addAction('append', function (element) { enhanceAcfFields(element && element[0] ? element[0] : element); });
+            }
+            new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    Array.prototype.forEach.call(mutation.addedNodes, function (node) {
+                        if (node.nodeType === 1) enhanceAcfFields(node);
+                    });
                 });
-            });
-        }).observe(document.body, { childList: true, subtree: true });
+            }).observe(document.body, { childList: true, subtree: true });
+        }
+        addClassicEditorButton();
         launcher.addEventListener('click', function () { panel.hidden ? openPanel() : closePanel(); });
         document.getElementById('tempel-ai-close').addEventListener('click', closePanel);
         document.getElementById('tempel-ai-selection').addEventListener('click', readSelection);

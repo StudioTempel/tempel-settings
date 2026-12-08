@@ -67,7 +67,7 @@ if (!class_exists('Admin')) {
 
         public function content_settings_capability(): string
         {
-            return 'edit_pages';
+            return 'manage_options';
         }
 
         public function move_tempel_menu_to_bottom(): void
@@ -96,6 +96,12 @@ if (!class_exists('Admin')) {
         public function hide_detailed_submenu_items(): void
         {
             $hidden = array(
+                'tempel-content-inventory',
+                'tempel-dna-settings',
+                'tempel-style-guide',
+                'tempel-new-content',
+                'tempel-trend-watcher',
+                'tempel-backup-settings',
                 'tempel-widget-settings',
                 'tempel-gform-address-settings',
                 'tempel-performance-settings',
@@ -249,8 +255,8 @@ if (!class_exists('Admin')) {
                 return;
             }
             $overview_page = new Overview_Settings(
-                __('Overzicht', 'tempel-settings'),
-                __('Tempel', 'tempel-settings'),
+                __('Optimaliseren', 'tempel-settings'),
+                __('Tempel Studio', 'tempel-settings'),
                 'tempel-settings',
                 $this->get_menu_icon(),
                 99,
@@ -260,6 +266,17 @@ if (!class_exists('Admin')) {
             );
 
             $this->pages['tempel-settings'] = $overview_page;
+            add_action('admin_menu', static function () {
+                global $menu;
+                foreach ($menu as &$item) {
+                    if (($item[2] ?? '') === 'tempel-settings') $item[0] = __('Tempel', 'tempel-settings');
+                }
+                unset($item);
+            }, 99);
+
+            foreach (array('tempel-new-content' => __('Nieuwe content', 'tempel-settings'), 'tempel-trend-watcher' => __('Trend watcher', 'tempel-settings')) as $slug => $title) {
+                $this->pages[$slug] = new Overview_Settings($title, $title, $slug, '', 98, 'tempel-settings', true, 'edit_pages');
+            }
 
             $this->pages['tempel-general-settings'] = new General_Settings(
                 __('Instellingen', 'tempel-settings'),
@@ -272,14 +289,14 @@ if (!class_exists('Admin')) {
             );
 
             $this->pages['tempel-content-inventory'] = new Content_Inventory_Settings(
-                __('Inhoud website', 'tempel-settings'),
-                __('Inhoud website', 'tempel-settings'),
+                __('Velden', 'tempel-settings'),
+                __('Velden', 'tempel-settings'),
                 'tempel-content-inventory',
                 $this->get_menu_icon(),
                 1,
                 'tempel-settings',
                 true,
-                'edit_pages'
+                'manage_options'
             );
 
             $this->pages['tempel-dna-settings'] = new DNA_Settings(
@@ -294,14 +311,14 @@ if (!class_exists('Admin')) {
             );
 
             $this->pages['tempel-style-guide'] = new Style_Guide_Settings(
-                __('Styleguide', 'tempel-settings'),
-                __('Styleguide', 'tempel-settings'),
+                __('Stijl', 'tempel-settings'),
+                __('Stijl', 'tempel-settings'),
                 'tempel-style-guide',
                 $this->get_menu_icon(),
                 3,
                 'tempel-settings',
                 true,
-                'edit_pages'
+                'manage_options'
             );
 
             $this->pages['tempel-widget-settings'] = new Widget_Settings(
@@ -345,8 +362,8 @@ if (!class_exists('Admin')) {
             );
 
             $this->pages['tempel-ai-settings'] = new AI_Settings(
-                __('AI-instellingen', 'tempel-settings'),
-                __('AI-instellingen', 'tempel-settings'),
+                __('Tempel Hub', 'tempel-settings'),
+                __('Tempel Hub', 'tempel-settings'),
                 'tempel-ai-settings',
                 $this->get_menu_icon(),
                 6,
@@ -366,7 +383,7 @@ if (!class_exists('Admin')) {
 
             $this->pages['tempel-status-settings'] = new Status_Settings(
                 __('Status & logboek', 'tempel-settings'),
-                __('Status & logboek', 'tempel-settings'),
+                __('Gereedschap', 'tempel-settings'),
                 'tempel-status-settings',
                 $this->get_menu_icon(),
                 20,
@@ -375,8 +392,8 @@ if (!class_exists('Admin')) {
             );
 
             $this->pages['tempel-backup-settings'] = new Backup_Settings(
-                __('Back-ups', 'tempel-settings'),
-                __('Back-ups', 'tempel-settings'),
+                __('Dropbox-back-ups', 'tempel-settings'),
+                __('Dropbox-back-ups', 'tempel-settings'),
                 'tempel-backup-settings',
                 $this->get_menu_icon(),
                 21,
@@ -483,12 +500,14 @@ if (!class_exists('Admin')) {
             $roles = array_values(array_intersect($roles, array_keys(wp_roles()->roles)));
 
             $sanitized = array(
+                'templeton_enabled' => ($input['templeton_enabled'] ?? $current['templeton_enabled'] ?? '') === 'on' ? 'on' : '',
+                'acf_editor_enabled' => ($input['acf_editor_enabled'] ?? $current['acf_editor_enabled'] ?? '') === 'on' ? 'on' : '',
                 'enabled' => isset($input['enabled']) && $input['enabled'] === 'on' ? 'on' : '',
                 'api_key' => !empty($input['api_key'])
                     ? \Tempel\Core\SecretStore::encrypt(sanitize_text_field(wp_unslash($input['api_key'])))
                     : (string) ($current['api_key'] ?? ''),
                 'model' => in_array($model, $allowed_models, true) ? $model : 'gpt-6.1-terra',
-                'roles' => $roles ?: array('administrator', 'editor'),
+                'roles' => AI_Assistant::allowed_roles(array('roles' => $roles)) ?: array('administrator'),
                 'daily_user_limit' => max(1, min(500, absint($input['daily_user_limit'] ?? 25))),
                 'monthly_site_limit' => max(1, min(100000, absint($input['monthly_site_limit'] ?? 1000))),
                 'monthly_token_limit' => max(10000, min(100000000, absint($input['monthly_token_limit'] ?? 1000000))),
@@ -879,8 +898,12 @@ if (!class_exists('Admin')) {
                     ));
                 }
 
+                $studio_enabled = AI_Assistant::can_use_studio_locally();
+                if (in_array($current_page, array('tempel-settings', 'tempel-new-content', 'tempel-trend-watcher'), true) || ($studio_enabled && $current_page === 'tempel-dna-settings')) {
+                    wp_register_script('tempel-analysis-activity', TEMPEL_SETTINGS_ASSET_URL . 'js/analysis-activity.js', array(), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/analysis-activity.js'), true);
+                }
                 if ($current_page === 'tempel-dna-settings') {
-                    wp_enqueue_script('tempel-ai-dna', TEMPEL_SETTINGS_ASSET_URL . 'js/ai-dna.js', array('wp-api-fetch'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/ai-dna.js'), true);
+                    wp_enqueue_script('tempel-ai-dna', TEMPEL_SETTINGS_ASSET_URL . 'js/ai-dna.js', $studio_enabled ? array('wp-api-fetch', 'tempel-analysis-activity') : array(), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/ai-dna.js'), true);
                     wp_localize_script('tempel-ai-dna', 'tempelDNA', array(
                         'path' => '/tempel/v1/ai/dna',
                         'startPath' => '/tempel/v1/ai/dna/start',
@@ -892,7 +915,7 @@ if (!class_exists('Admin')) {
                         'groups' => AI_DNA::groups(),
                     ));
                 }
-                if (in_array($current_page, array('tempel-settings', 'tempel-optimization-settings'), true)) {
+                if ($current_page === 'tempel-optimization-settings' && $studio_enabled) {
                     wp_enqueue_script('tempel-ai-optimization', TEMPEL_SETTINGS_ASSET_URL . 'js/ai-optimization.js', array('wp-api-fetch'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/ai-optimization.js'), true);
                     wp_localize_script('tempel-ai-optimization', 'tempelOptimization', array(
                         'startPath' => '/tempel/v1/ai/optimization/start',
@@ -900,14 +923,32 @@ if (!class_exists('Admin')) {
                         'nonce' => wp_create_nonce('wp_rest'),
                     ));
                 }
-                if ($current_page === 'tempel-settings') {
-                    wp_enqueue_script('tempel-site-audit', TEMPEL_SETTINGS_ASSET_URL . 'js/site-audit.js', array('wp-api-fetch'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/site-audit.js'), true);
+                if (in_array($current_page, array('tempel-settings', 'tempel-new-content', 'tempel-trend-watcher'), true)) {
+                    wp_enqueue_script('tempel-site-audit', TEMPEL_SETTINGS_ASSET_URL . 'js/site-audit.js', array('wp-api-fetch', 'tempel-analysis-activity'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/site-audit.js'), true);
                     wp_localize_script('tempel-site-audit', 'tempelSiteAudit', array(
                         'startPath' => '/tempel/v1/site-audit/start',
                         'statusPath' => '/tempel/v1/site-audit/status/',
                         'latestPath' => '/tempel/v1/site-audit/latest',
                         'findingPath' => '/tempel/v1/site-audit/finding',
+                        'optimizationStartPath' => '/tempel/v1/ai/optimization/start',
+                        'optimizationApplyPath' => '/tempel/v1/ai/optimization/apply',
+                        'studioEnabled' => $studio_enabled,
+                        'optimizationStatusPath' => '/tempel/v1/ai/optimization/status/',
                         'nonce' => wp_create_nonce('wp_rest'),
+                    ));
+                }
+                if ($studio_enabled && in_array($current_page, array('tempel-settings', 'tempel-new-content', 'tempel-trend-watcher'), true)) {
+                    if ($current_page === 'tempel-new-content') {
+                        wp_enqueue_editor();
+                        if (current_user_can('upload_files')) wp_enqueue_media();
+                    }
+                    wp_enqueue_script('tempel-blog-generator', TEMPEL_SETTINGS_ASSET_URL . 'js/blog-generator.js', array('wp-api-fetch', 'tempel-analysis-activity'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/blog-generator.js'), true);
+                    wp_localize_script('tempel-blog-generator', 'tempelBlogGenerator', array(
+                        'startPath' => '/tempel/v1/ai/blog/start',
+                        'statusPath' => '/tempel/v1/ai/blog/status/',
+                        'createPath' => '/tempel/v1/ai/blog/create',
+                        'nonce' => wp_create_nonce('wp_rest'),
+                        'targets' => $current_page === 'tempel-new-content' ? array_values(AI_Assistant::content_canvas_targets()) : array(),
                     ));
                 }
                 // Use the release version so browsers cannot keep an older settings script

@@ -9,6 +9,7 @@ class Backup_Settings extends Page
 {
     public function render()
     {
+        $hub_connected = class_exists(Hub_Backup::class) && Hub_Client::is_connected();
         $settings = Dropbox_Backup::settings();
         $status = Dropbox_Backup::status();
         $connected = Dropbox_Backup::is_connected();
@@ -27,13 +28,12 @@ class Backup_Settings extends Page
                         <div class="body__inner tempel-ui-page" data-tempel-backup-page>
                             <?php $this->render_notice(); ?>
 
-                            <div class="tempel-backup-hero">
-                                <div class="tempel-backup-hero__copy">
-                                    <span class="tempel-backup-eyebrow"><?php esc_html_e('Automatische back-ups', 'tempel-settings'); ?></span>
-                                    <h1><?php esc_html_e('Back-ups naar Dropbox', 'tempel-settings'); ?></h1>
-                                    <p><?php esc_html_e('Bewaar de database en alle WordPress-bestanden automatisch buiten de server.', 'tempel-settings'); ?></p>
+                            <header class="tempel-ui-page-header">
+                                <div>
+                                    <h1><?php esc_html_e('Dropbox-back-ups', 'tempel-settings'); ?></h1>
+                                    <p><?php esc_html_e('Bewaar een kopie van je database en WordPress-bestanden in Dropbox.', 'tempel-settings'); ?></p>
                                 </div>
-                                <div class="tempel-backup-hero__action">
+                                <?php if (!$hub_connected) : ?>
                                     <?php if ($connected) : ?>
                                         <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
                                             <input type="hidden" name="action" value="tempel_dropbox_backup_now">
@@ -43,8 +43,23 @@ class Backup_Settings extends Page
                                     <?php else : ?>
                                         <span class="tempel-backup-hero__hint"><?php esc_html_e('Koppel eerst Dropbox om te beginnen.', 'tempel-settings'); ?></span>
                                     <?php endif; ?>
-                                </div>
-                            </div>
+                                <?php endif; ?>
+                            </header>
+
+                            <?php if ($hub_connected) : $this->render_hub_backup(); endif; ?>
+                            <?php if (!$hub_connected || !Hub_Backup::confirmed()) : ?>
+                            <?php if ($hub_connected) : ?>
+                                <header class="tempel-ui-section-heading">
+                                    <h2><?php esc_html_e('Lokale Dropbox-back-ups', 'tempel-settings'); ?></h2>
+                                </header>
+                                <?php if ($connected) : ?>
+                                    <form class="tempel-ui-actions" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
+                                        <input type="hidden" name="action" value="tempel_dropbox_backup_now">
+                                        <?php wp_nonce_field('tempel_dropbox_backup_now'); ?>
+                                        <button class="button button-secondary"<?php disabled($backup_active); ?>><?php echo esc_html($backup_active ? __('Back-up is bezig', 'tempel-settings') : __('Nu lokale back-up maken', 'tempel-settings')); ?></button>
+                                    </form>
+                                <?php endif; ?>
+                            <?php endif; ?>
 
                             <div class="tempel-backup-overview">
                                 <div class="tempel-backup-card tempel-backup-card--<?php echo esc_attr($connected ? 'success' : 'neutral'); ?>">
@@ -155,6 +170,7 @@ class Backup_Settings extends Page
                                     </form>
                                 <?php endif; ?>
                             </div>
+                            <?php endif; ?>
                         </div>
                     </div>
                     <div class="settings__footer"></div>
@@ -175,6 +191,28 @@ class Backup_Settings extends Page
             'connected' => __('Klaar', 'tempel-settings'),
             'disconnected' => __('Ontkoppeld', 'tempel-settings'),
         )[$state] ?? __('Nog geen back-up', 'tempel-settings');
+    }
+
+    private function render_hub_backup(): void
+    {
+        $state = Hub_Backup::state();
+        ?>
+        <section class="tempel-ui-card" aria-labelledby="tempel-hub-backup-title">
+            <h2 id="tempel-hub-backup-title"><?php esc_html_e('Centrale back-ups', 'tempel-settings'); ?></h2>
+            <p><?php esc_html_e('Beheer de planning en bewaartermijn in Tempel Hub. WordPress uploadt rechtstreeks naar Dropbox.', 'tempel-settings'); ?></p>
+            <p><strong><?php echo esc_html($state['message'] ?? __('Klaar voor centrale opdrachten.', 'tempel-settings')); ?></strong></p>
+            <?php if (isset($_GET['tempel_hub_backup_queued'])) :
+                $queued = $_GET['tempel_hub_backup_queued'] === '1'; ?>
+                <p class="tempel-ui-notice <?php echo $queued ? 'tempel-ui-notice--success' : 'tempel-ui-notice--error'; ?>" role="status"><?php echo esc_html($queued ? __('Hub-controle ingepland.', 'tempel-settings') : __('Hub-controle kon niet worden ingepland.', 'tempel-settings')); ?></p>
+            <?php endif; ?>
+            <form class="tempel-ui-actions" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                <?php wp_nonce_field('tempel_hub_backup_poll'); ?>
+                <input type="hidden" name="action" value="tempel_hub_backup_poll">
+                <a class="button button-primary" href="<?php echo esc_url(Hub_Client::settings()['hub_url'] . '/websites'); ?>"><?php esc_html_e('Back-ups beheren in Hub', 'tempel-settings'); ?></a>
+                <button class="button button-secondary"><?php esc_html_e('Hub-opdrachten nu controleren', 'tempel-settings'); ?></button>
+            </form>
+        </section>
+        <?php
     }
 
     private function render_notice(): void

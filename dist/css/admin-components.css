@@ -31,6 +31,25 @@
     line-height: 1.5;
 }
 
+.tempel-ui-section-heading {
+    margin: var(--tempel-ui-space-6) 0 var(--tempel-ui-space-3);
+}
+
+.tempel-ui-section-heading h2 {
+    margin: 0;
+    color: var(--tempel-ui-color-text);
+    font-size: var(--tempel-ui-text-xl);
+    line-height: 1.2;
+}
+
+.tempel-ui-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tempel-ui-space-2);
+    margin-block: var(--tempel-ui-space-4);
+}
+
 /* One calm, connected workflow across inventory, DNA and optimization. */
 .tempel-content-workflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tempel-ui-space-3); margin-bottom: var(--tempel-ui-space-5); }
 .tempel-content-workflow__step { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--tempel-ui-space-3); min-width: 0; padding: var(--tempel-ui-space-4); color: var(--tempel-ui-color-text); background: var(--tempel-ui-color-surface); border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-md); text-decoration: none; }
@@ -121,17 +140,47 @@
 .tempel-site-audit-score strong { font-size: 3rem; line-height: 1; }
 .tempel-site-audit-score span { color: var(--tempel-ui-color-text-muted); }
 .tempel-site-audit-findings { display: grid; gap: var(--tempel-ui-space-3); }
-.tempel-site-audit-finding { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--tempel-ui-space-4); align-items: center; padding: var(--tempel-ui-space-4); border: 1px solid var(--tempel-ui-color-border); border-left: 5px solid var(--tempel-ui-color-info); border-radius: var(--tempel-ui-radius-md); background: var(--tempel-ui-color-surface); }
+.tempel-site-audit-group { overflow: visible; border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-md); background: var(--tempel-ui-color-surface); }
+.tempel-site-audit-group > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--tempel-ui-space-4); padding: var(--tempel-ui-space-4); cursor: pointer; list-style: none; }
+.tempel-site-audit-group > summary::-webkit-details-marker { display: none; }
+.tempel-site-audit-group > summary::after { content: '⌄'; color: var(--tempel-ui-color-text-muted); font-size: 1.25rem; transition: transform var(--tempel-ui-transition-fast); }
+.tempel-site-audit-group[open] > summary::after { transform: rotate(180deg); }
+.tempel-site-audit-group__heading { min-width: 0; }
+.tempel-site-audit-group__heading span { color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-xs); font-weight: 800; text-transform: uppercase; }
+.tempel-site-audit-group__heading h3 { overflow: hidden; margin: var(--tempel-ui-space-1) 0 0; text-overflow: ellipsis; white-space: nowrap; }
+.tempel-site-audit-group > summary > strong { margin-left: auto; color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-sm); white-space: nowrap; }
+.tempel-site-audit-group__content { display: grid; gap: var(--tempel-ui-space-2); padding: var(--tempel-ui-space-3); border-top: 1px solid var(--tempel-ui-color-border); }
+.tempel-site-audit-group .tempel-site-audit-finding { border-radius: var(--tempel-ui-radius-sm); }
+.tempel-site-audit-finding { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--tempel-ui-space-4); align-items: center; padding: var(--tempel-ui-space-4); border: 1px solid var(--tempel-ui-color-border); border-left: 5px solid var(--tempel-ui-color-info); border-radius: var(--tempel-ui-radius-md); background: var(--tempel-ui-color-surface); }
 .tempel-site-audit-finding.is-high { border-left-color: var(--tempel-ui-color-danger); }
 .tempel-site-audit-finding.is-medium { border-left-color: var(--tempel-ui-color-warning); }
 .tempel-site-audit-finding span { color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-xs); font-weight: 800; text-transform: uppercase; }
 .tempel-site-audit-finding h3 { margin: var(--tempel-ui-space-1) 0; }
 .tempel-site-audit-finding p { margin: 0; color: var(--tempel-ui-color-text-muted); }
 .tempel-site-audit-finding .tempel-site-audit-finding__suggestion { margin-top: var(--tempel-ui-space-2); color: var(--tempel-ui-color-text); }
-.tempel-site-audit-finding__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--tempel-ui-space-2); }
-.tempel-site-audit-finding__actions .button.is-active { background: var(--tempel-ui-color-accent); border-color: var(--tempel-ui-color-accent); color: #000; }
+.tempel-site-audit-finding__detail { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .65rem; }
+.tempel-site-audit-finding__info { position: relative; }
+.tempel-site-audit-finding__info summary { display: inline-flex; align-items: center; gap: .3em; color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-sm); text-decoration: underline; cursor: pointer; list-style: none; }
+.tempel-site-audit-finding__info summary::-webkit-details-marker { display: none; }
+.tempel-site-audit-finding__info[open] { flex-basis: 100%; }
+.tempel-site-audit-finding__info p { margin-top: .35rem; max-width: 65ch; padding: .55rem .7rem; border-inline-start: 2px solid var(--tempel-ui-color-border); background: var(--tempel-ui-color-surface-raised); font-size: var(--tempel-ui-text-sm); }
+.tempel-site-audit-finding__actions { display: grid; justify-items: start; gap: var(--tempel-ui-space-2); }
+.tempel-site-audit-finding__links { display: flex; flex-wrap: wrap; gap: var(--tempel-ui-space-3); }
+.tempel-site-audit-finding__links a,
+.tempel-site-audit-finding__links button { padding: 0; border: 0; background: transparent; color: var(--tempel-ui-color-text-muted); font: inherit; font-size: var(--tempel-ui-text-sm); text-decoration: underline; cursor: pointer; }
+.tempel-site-audit-finding__links a:hover,
+.tempel-site-audit-finding__links button:hover { color: var(--tempel-ui-color-text); }
+.tempel-site-audit-finding__status { max-width: 18ch; font-size: var(--tempel-ui-text-xs); }
+.tempel-site-audit-finding__status:empty { display: none; }
+.tempel-site-audit-proposal__comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tempel-ui-space-3); margin: var(--tempel-ui-space-3) 0; }
+.tempel-site-audit-proposal__comparison > div { padding: var(--tempel-ui-space-3); border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-sm); background: var(--tempel-ui-color-surface-subtle); }
+.tempel-site-audit-proposal__comparison strong { display: block; margin-bottom: var(--tempel-ui-space-1); font-size: var(--tempel-ui-text-xs); text-transform: uppercase; }
+.tempel-site-audit-proposal { grid-column: 1 / -1; margin-top: var(--tempel-ui-space-3); padding: var(--tempel-ui-space-4); border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-md); background: var(--tempel-ui-color-surface-raised); }
+.tempel-site-audit-proposal p { max-width: 78ch; margin: var(--tempel-ui-space-2) 0; color: var(--tempel-ui-color-text); font-size: var(--tempel-ui-text-md); }
+.tempel-site-audit-proposal small { display: block; margin-bottom: var(--tempel-ui-space-3); color: var(--tempel-ui-color-text-muted); }
 .tempel-site-audit-finding[data-state="resolved"] { opacity: .62; border-left-color: var(--tempel-ui-color-success); }
 .tempel-site-audit-finding[data-state="ignored"] { opacity: .52; }
+.tempel-site-audit-finding.is-applied { border-left-color: var(--tempel-ui-color-success); }
 .tempel-site-audit-finding.is-saving { pointer-events: none; opacity: .45; }
 .tempel-hub-actions { display: flex; flex-wrap: wrap; gap: var(--tempel-ui-space-2); margin-top: var(--tempel-ui-space-3); }
 .tempel-hub-actions form { margin: 0; }
@@ -151,6 +200,8 @@
 .tempel-templeton-rule code { align-self: flex-start; white-space: nowrap; }
 @media (max-width: 782px) { .tempel-templeton-meta { grid-template-columns: 1fr; } .tempel-templeton-config__header, .tempel-templeton-rule { flex-direction: column; } }
 @media (max-width: 782px) { .tempel-site-audit-start, .tempel-site-audit-finding { grid-template-columns: 1fr; } }
+@media (max-width: 782px) { .tempel-site-audit-proposal__comparison { grid-template-columns: 1fr; } }
+@media (max-width: 782px) { .tempel-site-audit-group > summary { align-items: flex-start; } .tempel-site-audit-group > summary > strong { display: none; } }
 
 .tempel-style-guide__scan { display: flex; align-items: center; justify-content: space-between; gap: var(--tempel-ui-space-5); }
 .tempel-style-guide { width: 100%; max-width: 1240px; }
@@ -237,7 +288,7 @@
     border-radius: var(--tempel-ui-radius-lg);
 }
 
-.tempel-ui-card h2, .tempel-ui-card h3 { margin: 0 0 var(--tempel-ui-space-2); color: inherit; }
+.tempel-ui-card h2, .tempel-ui-card h3 { margin: 0 0 var(--tempel-ui-space-2); color: inherit; font-size: var(--tempel-ui-text-lg); line-height: 1.35; }
 .tempel-ui-card p:last-child { margin-bottom: 0; }
 
 .tempel-ui-status {
@@ -581,6 +632,186 @@ a.tempel-dna-source-card:hover, a.tempel-dna-source-card:focus { color: var(--te
 .tempel-dna-activity { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tempel-ui-space-2) var(--tempel-ui-space-5); margin: var(--tempel-ui-space-1) 0 0; padding: var(--tempel-ui-space-4); list-style: none; background: var(--tempel-ui-color-surface-raised); border-radius: var(--tempel-ui-radius-md); }
 .tempel-dna-activity li { position: relative; margin: 0; padding-left: 24px; color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-sm); line-height: 1.45; transition: color var(--tempel-ui-transition-fast); }
 .tempel-dna-activity li::before { position: absolute; top: .25em; left: 0; width: 12px; height: 12px; content: ''; border: 2px solid var(--tempel-ui-color-border-strong); border-radius: 50%; }
+body.wp-admin.tempel-settings-admin .tmpl_settings__inner:has(> .tempel-section-tabs) { display: block; }
+body.wp-admin.tempel-settings-admin .tmpl_settings__inner:has(> .tempel-section-tabs) > .settings__body { width: 100%; max-width: none; }
+.tempel-section-tabs { box-sizing: border-box; display: flex; flex-wrap: wrap; gap: .4rem; width: calc(80% - 60px); margin: 0 auto; padding: 2rem 0 .75rem; border-bottom: 1px solid var(--tempel-ui-color-border-strong); }
+.tmpl_settings__inner:has(> .settings__body > .tempel-ui-page) > .tempel-section-tabs { width: calc(min(80%, var(--tempel-ui-content-width)) - 60px); }
+#tmpl_backup_settings .tempel-section-tabs { width: calc(min(100%, 1100px) - 60px); }
+@media (max-width: 782px) {
+    .tempel-section-tabs, .tmpl_settings__inner:has(> .settings__body > .tempel-ui-page) > .tempel-section-tabs, #tmpl_backup_settings .tempel-section-tabs { width: calc(100% - 2rem); }
+}
+.tempel-section-tabs a { padding: .55rem .85rem; border-radius: var(--tempel-ui-radius-sm); color: var(--tempel-ui-color-text); text-decoration: none; }
+.tempel-section-tabs a[aria-current="page"] { background: var(--tempel-ui-color-accent); color: #151515; font-weight: 700; }
+/* Templeton workspace */
+.tempel-section-tabs { align-items: center; border-bottom-color: var(--tempel-ui-color-border); }
+.tempel-workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(13rem, 20%, 18rem); gap: var(--tempel-ui-space-6); align-items: start; }
+.tempel-workspace__main { min-width: 0; }
+#tempel-overview-settings .settings__body > .tempel-ui-page {
+    width: 100%;
+    max-width: none;
+}
+#tempel-overview-settings .tmpl_settings__inner > .tempel-section-tabs {
+    width: 100%;
+    padding-inline: var(--tempel-ui-space-6);
+    border-bottom: 1px solid var(--tempel-ui-color-border);
+}
+#tempel-overview-settings .tempel-ui-page {
+    padding-block-start: 0;
+}
+#tempel-overview-settings .tempel-workspace__main {
+    padding-block-start: var(--tempel-ui-space-5);
+}
+.tempel-workspace-page-actions:empty { display: none; }
+#tempel-workspace-page-actions #tempel-site-audit-start {
+    min-height: 32px;
+    padding: .3rem .7rem;
+    font-size: var(--tempel-ui-text-xs);
+    line-height: 1.4;
+}
+.tempel-workspace-sidebar {
+    align-self: stretch;
+    min-height: 100dvh;
+    min-width: 0;
+    padding-inline-start: var(--tempel-ui-space-4);
+    background: transparent;
+    border-inline-start: 1px solid var(--tempel-ui-color-border);
+}
+.tempel-workspace-sidebar__inner {
+    position: sticky;
+    top: 32px;
+    padding-block: var(--tempel-ui-space-5);
+}
+.tempel-workspace-sidebar__tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: var(--tempel-ui-space-4);
+    padding: 3px;
+    border-bottom: 1px solid var(--tempel-ui-color-border);
+}
+.tempel-workspace-sidebar__tabs button { cursor: pointer; border: 1px solid transparent; border-radius: var(--tempel-ui-radius-sm); padding: .45rem .25rem; color: var(--tempel-ui-color-text-muted); background: transparent; font: inherit; font-size: var(--tempel-ui-text-sm); }
+.tempel-workspace-sidebar__tabs button[aria-pressed="true"] { color: var(--tempel-ui-color-text); background: var(--tempel-ui-color-surface-raised); border-color: var(--tempel-ui-color-border); font-weight: 600; }
+.tempel-workspace-sidebar h2 { margin: var(--tempel-ui-space-5) 0 var(--tempel-ui-space-2); color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-sm); }
+.tempel-workspace-sidebar ul { list-style: none; margin: 0; padding: 0; max-height: min(48vh, 24rem); overflow: auto; }
+.tempel-workspace-sidebar li { margin: 0; overflow-wrap: anywhere; }
+.tempel-workspace-sidebar a {
+    display: block;
+    padding: .55rem .65rem;
+    border-radius: var(--tempel-ui-radius-sm);
+    color: var(--tempel-ui-color-text);
+    text-decoration: none;
+}
+.tempel-workspace-sidebar a:hover, .tempel-workspace-sidebar a[aria-current="page"] { background: var(--tempel-ui-color-surface-raised); }
+.tempel-workspace-sidebar a[aria-current="page"] { font-weight: 600; box-shadow: inset 3px 0 var(--tempel-ui-color-accent); }
+#tempel-recent-chats a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tempel-workspace-sidebar .tempel-workspace-sidebar__new { display: flex; align-items: center; gap: .55rem; border: 1px solid var(--tempel-ui-color-border-strong); font-weight: 600; }
+.tempel-workspace-sidebar__new span { font-size: 1.25em; line-height: 1; }
+.tempel-workspace-sidebar__empty { margin: 0; color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-sm); }
+[data-workspace-panel="chats"]:has(li) .tempel-workspace-sidebar__empty { display: none; }
+.tempel-workspace-sidebar .tempel-workspace-finding-chat { padding-block: .3rem; color: var(--tempel-ui-color-text-muted); font-size: var(--tempel-ui-text-sm); }
+.tempel-workspace-quota {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 2.65rem;
+    margin-bottom: var(--tempel-ui-space-4);
+    padding: var(--tempel-ui-space-2);
+    overflow: hidden;
+    background: var(--tempel-ui-color-surface-raised);
+    border: 1px solid var(--tempel-ui-color-border);
+    border-radius: var(--tempel-ui-radius-pill);
+}
+.tempel-workspace-quota__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: color-mix(in srgb, var(--tempel-ui-color-accent) 30%, var(--tempel-ui-color-surface-raised));
+}
+.tempel-workspace-quota__text {
+    position: relative;
+    color: var(--tempel-ui-color-text);
+    font-size: var(--tempel-ui-text-sm);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+
+.tempel-chat { width: 100%; max-width: 48rem; margin-inline: auto; padding-block: var(--tempel-ui-space-4); }
+.tempel-chat [hidden] { display: none !important; }
+.tempel-chat__types { display: flex; flex-wrap: wrap; gap: var(--tempel-ui-space-2); }
+#tempel-chat-description:not([hidden]), .tempel-chat-history { display: grid; gap: var(--tempel-ui-space-4); }
+.tempel-chat__bubble { width: fit-content; max-width: min(90%, 40rem); margin: 0; padding: .65rem .95rem; background: var(--tempel-ui-color-surface); border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-lg) var(--tempel-ui-radius-lg) var(--tempel-ui-radius-lg) var(--tempel-ui-radius-sm); color: var(--tempel-ui-color-text); font-size: var(--tempel-ui-text-md); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tempel-chat__bubble--reply { justify-self: end; background: color-mix(in srgb, var(--tempel-ui-color-accent) 24%, var(--tempel-ui-color-surface-raised)); border-color: transparent; border-radius: var(--tempel-ui-radius-lg) var(--tempel-ui-radius-lg) var(--tempel-ui-radius-sm) var(--tempel-ui-radius-lg); font-family: inherit; }
+button.tempel-chat__bubble--reply:not(:disabled) { cursor: pointer; }
+#tempel-chat-type-question { font-weight: 700; }
+#tempel-blog-progress { padding: .45rem .75rem; border: 0; border-radius: var(--tempel-ui-radius-md); background: var(--tempel-ui-color-accent); color: var(--tempel-ui-color-accent-text); }
+#tempel-blog-progress:has(.tempel-analysis-activity li) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#tempel-blog-progress .tempel-analysis-activity { margin: 0; padding: 0; background: transparent; }
+#tempel-blog-progress .tempel-analysis-activity li { color: inherit; font-weight: 600; white-space: normal; }
+.tempel-chat__button { display: inline-flex; align-items: center; gap: .8rem; border: 1px solid var(--tempel-ui-color-border-strong); padding: .55rem .85rem; border-radius: var(--tempel-ui-radius-md); background: var(--tempel-ui-color-surface); font: inherit; font-weight: 600; cursor: pointer; }
+.tempel-chat__button:hover { background: var(--tempel-ui-color-surface-raised); }
+.tempel-chat__dock { position: sticky; bottom: .75rem; z-index: 1; margin-top: var(--tempel-ui-space-2); }
+.tempel-chat__composer { padding: .65rem .8rem; background: var(--tempel-ui-color-surface); border: 1px solid var(--tempel-ui-color-border-strong); border-radius: var(--tempel-ui-radius-lg); box-shadow: 0 5px 18px rgb(0 0 0 / 8%); }
+.tempel-chat__composer:focus-within { border-color: var(--tempel-ui-color-text-muted); }
+#tempel-blog-form .tempel-chat__composer textarea {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: .35rem .4rem;
+    min-height: 3.25rem;
+    max-height: 12rem;
+    resize: none;
+    field-sizing: content;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--tempel-ui-color-text);
+    box-shadow: none;
+    font: inherit;
+    line-height: 1.5;
+}
+.tempel-chat__actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: var(--tempel-ui-space-2); }
+.tempel-chat__actions button { cursor: pointer; font: inherit; font-weight: 600; }
+.tempel-chat__send { border: 0; padding: .45rem .85rem; border-radius: var(--tempel-ui-radius-pill); background: var(--tempel-ui-color-accent); color: var(--tempel-ui-color-accent-text); }
+.tempel-chat__send::after { content: ' ↑'; }
+.tempel-chat__skip { border: 0; padding: .4rem; background: transparent; color: var(--tempel-ui-color-text-muted); }
+.tempel-chat__skip:hover { text-decoration: underline; }
+.tempel-chat__dock:not(:has(button:not([hidden]))), #tempel-blog-message:empty { display: none; }
+@media (max-width: 980px) {
+    .tempel-workspace-sidebar__inner { position: static; }
+    .tempel-workspace-sidebar { min-height: 0; padding: 0; border-inline-start: 0; border-top: 1px solid var(--tempel-ui-color-border); }
+}
+@media (max-width: 640px) {
+    .tempel-chat__dock { bottom: .35rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .tempel-chat__bubble--enter,
+    #tempel-chat-type-reply:not([hidden]),
+    #tempel-chat-topic-reply:not([hidden]),
+    #tempel-chat-description:not([hidden]) > label,
+    #tempel-blog-open:not([hidden]) { animation: tempel-chat-enter .24s ease-out both; }
+    @keyframes tempel-chat-enter {
+        from { opacity: 0; transform: translateY(.5rem); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
+.tempel-chat-history:empty, .tempel-site-audit-start.is-compact > div:first-child { display: none; }
+.tempel-site-audit-start.is-compact { border: 0; background: transparent; padding: 0; box-shadow: none; }
+.tempel-site-audit-start.is-compact:has(#tempel-site-audit-message:empty):has(#tempel-site-audit-progress[hidden]) { display: none; }
+@media (max-width: 980px) { .tempel-workspace { grid-template-columns: minmax(0, 1fr); } }
+.tempel-analysis-activity[hidden] { display: none; }
+.tempel-analysis-activity { grid-template-columns: minmax(0, 1fr); }
+.tempel-analysis-activity { overflow: hidden; }
+.tempel-analysis-activity li.tempel-analysis-reel { padding-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: tempel-analysis-reel .28s ease-out both; }
+.tempel-analysis-reel::before { display: none; }
+@keyframes tempel-analysis-reel { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.tempel-analysis-track { position: relative; display: block; height: 7px; overflow: hidden; border-radius: 999px; background: var(--tempel-ui-color-border-strong); }
+.tempel-analysis-track::after { position: absolute; inset: 0 auto 0 0; width: 35%; border-radius: inherit; background: var(--tempel-ui-color-accent); content: ''; animation: tempel-analysis-sweep 1.45s ease-in-out infinite alternate; }
+@keyframes tempel-analysis-sweep { from { left: 0; } to { left: 65%; } }
+@media (prefers-reduced-motion: reduce) {
+    .tempel-analysis-track::after, .tempel-analysis-activity li.tempel-analysis-reel { animation: none; }
+}
+.tempel-analysis-activity li span { display: block; font-weight: 400; }
 .tempel-dna-activity li.is-active { color: var(--tempel-ui-color-text); font-weight: 700; }
 .tempel-dna-activity li.is-active::before { border-color: var(--tempel-ui-color-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tempel-ui-color-accent) 18%, transparent); animation: tempel-dna-step-pulse 1s ease-in-out infinite alternate; }
 .tempel-dna-activity li.is-complete { color: var(--tempel-ui-color-text); }
@@ -712,6 +943,276 @@ body.wp-admin.tempel-settings-admin .tempel-mail-editor-field textarea.wp-editor
     body.wp-admin.tempel-settings-admin .settings__category .settings__input__wrap > .checkbox__switch {
         margin-left: 0;
     }
+}
+
+/* Blog generator: one calm entry point, followed by an explicit review step. */
+.tempel-blog-generator-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tempel-ui-space-6);
+    margin-bottom: var(--tempel-ui-space-5);
+}
+
+.tempel-blog-generator-card h2,
+.tempel-blog-generator-card p {
+    margin: 0;
+}
+
+.tempel-blog-generator-card p {
+    max-width: 760px;
+    margin-top: var(--tempel-ui-space-2);
+    color: var(--tempel-ui-color-text-muted);
+}
+
+.tempel-ui-eyebrow {
+    display: block;
+    margin-bottom: var(--tempel-ui-space-2);
+    color: var(--tempel-ui-color-text-muted);
+    font-size: var(--tempel-ui-text-xs);
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.tempel-blog-dialog {
+    width: min(920px, calc(100vw - 40px));
+    max-height: calc(100vh - 40px);
+    padding: 0;
+    color: var(--tempel-ui-color-text);
+    background: var(--tempel-ui-color-surface);
+    border: 1px solid var(--tempel-ui-color-border);
+    border-radius: var(--tempel-ui-radius-lg);
+    box-shadow: var(--tempel-ui-shadow-lg);
+}
+
+.tempel-blog-dialog::backdrop {
+    background: rgba(0, 0, 0, .62);
+    backdrop-filter: blur(3px);
+}
+
+.tempel-blog-dialog__shell {
+    display: grid;
+    gap: var(--tempel-ui-space-5);
+    padding: var(--tempel-ui-space-6);
+}
+
+.tempel-blog-dialog__shell > header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--tempel-ui-space-5);
+    padding-bottom: var(--tempel-ui-space-4);
+    border-bottom: 1px solid var(--tempel-ui-color-border);
+}
+
+.tempel-blog-dialog__shell header h2,
+.tempel-blog-dialog__shell header p {
+    margin: 0;
+}
+
+.tempel-blog-dialog__shell header p {
+    margin-top: var(--tempel-ui-space-2);
+    color: var(--tempel-ui-color-text-muted);
+}
+
+.tempel-blog-dialog__close {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    color: var(--tempel-ui-color-text);
+    background: transparent;
+    border: 1px solid var(--tempel-ui-color-border);
+    border-radius: 50%;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.tempel-blog-form,
+.tempel-blog-result {
+    display: grid;
+    gap: var(--tempel-ui-space-4);
+}
+
+.tempel-blog-form[hidden],
+.tempel-blog-result[hidden] {
+    display: none;
+}
+
+.tempel-blog-form label {
+    display: grid;
+    gap: var(--tempel-ui-space-2);
+    font-weight: 700;
+}
+
+.tempel-blog-form input,
+.tempel-blog-form textarea,
+.tempel-blog-form select {
+    width: 100%;
+    max-width: none;
+    color: var(--tempel-ui-color-text);
+    background: var(--tempel-ui-color-surface-raised);
+    border-color: var(--tempel-ui-color-border);
+}
+
+.tempel-content-canvas__bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--tempel-ui-space-2);
+}
+
+.tempel-content-canvas__bar strong { margin-right: auto; }
+.tempel-content-canvas__bar select { min-width: 220px; }
+
+.tempel-content-canvas {
+    display: grid;
+    gap: var(--tempel-ui-space-3);
+    max-height: 52vh;
+    padding: var(--tempel-ui-space-3);
+}
+
+.tempel-blog-result__meta > label { display: block; font-weight: 700; }
+#tempel-blog-title { width: 100%; max-width: none; font-size: var(--tempel-ui-text-lg); font-weight: 700; }
+#tempel-blog-featured:empty { display: none; }
+.tempel-canvas-media {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tempel-ui-space-2);
+    grid-column: 1 / -1;
+}
+.tempel-canvas-media > strong, .tempel-canvas-media__previews { flex-basis: 100%; }
+.tempel-canvas-media__previews { display: flex; flex-wrap: wrap; gap: var(--tempel-ui-space-2); }
+.tempel-canvas-media__previews:empty { display: none; }
+.tempel-canvas-media__previews img { width: 80px; height: 64px; object-fit: cover; border-radius: var(--tempel-ui-radius-sm); }
+.tempel-canvas-media [hidden] { display: none !important; }
+.tempel-content-block__preview {
+    padding: var(--tempel-ui-space-4);
+    border-inline-start: 3px solid var(--tempel-ui-color-accent);
+    background: var(--tempel-ui-color-surface);
+    border-radius: var(--tempel-ui-radius-sm);
+}
+.tempel-content-block__preview h3 { margin-top: 0; }
+.tempel-content-block {
+    overflow: hidden;
+    background: var(--tempel-ui-color-surface);
+    border: 1px solid var(--tempel-ui-color-border);
+    border-radius: var(--tempel-ui-radius-md);
+    box-shadow: var(--tempel-ui-shadow-sm);
+}
+
+.tempel-content-block > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tempel-ui-space-3);
+    padding: var(--tempel-ui-space-3) var(--tempel-ui-space-4);
+    background: var(--tempel-ui-color-surface-raised);
+    border-bottom: 1px solid var(--tempel-ui-color-border);
+}
+
+.tempel-content-block > header > div { display: flex; align-items: center; gap: var(--tempel-ui-space-2); }
+.tempel-content-block > header > div:first-child span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--tempel-ui-color-accent); color: #000; font-weight: 800; }
+.tempel-content-block__move,
+.tempel-content-block__remove { padding: 4px 8px; color: var(--tempel-ui-color-text-muted); background: transparent; border: 0; cursor: pointer; }
+.tempel-content-block__remove:hover { color: #c73535; }
+
+.tempel-content-block__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tempel-ui-space-3); padding: var(--tempel-ui-space-4); }
+.tempel-content-block__fields label { display: grid; gap: var(--tempel-ui-space-1); font-size: var(--tempel-ui-text-sm); font-weight: 700; }
+.tempel-content-block__fields label:has(textarea) { grid-column: 1 / -1; }
+.tempel-content-block__fields input,
+.tempel-content-block__fields textarea { width: 100%; max-width: none; color: var(--tempel-ui-color-text); background: var(--tempel-ui-color-surface-raised); border-color: var(--tempel-ui-color-border); }
+.tempel-content-block__placeholder { display: grid; min-height: 84px; place-items: center; padding: var(--tempel-ui-space-3); color: var(--tempel-ui-color-text-muted); background: repeating-linear-gradient(135deg, var(--tempel-ui-color-surface-raised), var(--tempel-ui-color-surface-raised) 10px, transparent 10px, transparent 20px); border: 1px dashed var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-sm); font-weight: 600; text-align: center; }
+.tempel-content-repeater,
+.tempel-content-group { grid-column: 1 / -1; margin: 0; padding: var(--tempel-ui-space-3); border: 1px solid var(--tempel-ui-color-border); border-radius: var(--tempel-ui-radius-sm); }
+.tempel-content-repeater > header,
+.tempel-content-repeater__row > header { display: flex; align-items: center; justify-content: space-between; gap: var(--tempel-ui-space-2); }
+.tempel-content-repeater__row { margin-top: var(--tempel-ui-space-3); background: var(--tempel-ui-color-surface-raised); border-radius: var(--tempel-ui-radius-sm); }
+.tempel-content-repeater__row > header { padding: var(--tempel-ui-space-2) var(--tempel-ui-space-3) 0; }
+.tempel-content-group legend { padding: 0 var(--tempel-ui-space-1); font-weight: 800; }
+.tempel-canvas-rich-field { display: grid; gap: var(--tempel-ui-space-1); grid-column: 1 / -1; min-width: 0; }
+.tempel-canvas-rich-field > span { font-size: var(--tempel-ui-text-sm); font-weight: 700; }
+.tempel-canvas-classic-editor { min-width: 0; }
+.tempel-canvas-classic-editor textarea.wp-editor-area { width: 100%; max-width: none; }
+.tempel-content-canvas__empty { margin: 0; padding: var(--tempel-ui-space-6); color: var(--tempel-ui-color-text-muted); text-align: center; }
+
+.tempel-blog-form textarea {
+    resize: vertical;
+}
+
+.tempel-blog-result__meta h2,
+.tempel-blog-result__meta p {
+    margin: 0;
+}
+
+.tempel-blog-result [contenteditable="true"] { border-radius: var(--tempel-ui-radius-sm); outline: 0; transition: box-shadow var(--tempel-ui-transition-fast); }
+.tempel-blog-result [contenteditable="true"]:hover { box-shadow: 0 0 0 1px var(--tempel-ui-color-border); }
+.tempel-blog-result [contenteditable="true"]:focus { box-shadow: 0 0 0 2px var(--tempel-ui-color-accent); }
+
+.tempel-blog-result__meta > span {
+    color: var(--tempel-ui-color-text-muted);
+    font-size: var(--tempel-ui-text-xs);
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.tempel-blog-result__meta p {
+    margin-top: var(--tempel-ui-space-2);
+    color: var(--tempel-ui-color-text-muted);
+}
+
+.tempel-blog-result__content {
+    max-height: 42vh;
+    padding: var(--tempel-ui-space-5);
+    overflow: auto;
+    background: var(--tempel-ui-color-surface-raised);
+    border: 1px solid var(--tempel-ui-color-border);
+    border-radius: var(--tempel-ui-radius-md);
+}
+
+.tempel-blog-result__content > :first-child { margin-top: 0; }
+.tempel-blog-result__content > :last-child { margin-bottom: 0; }
+
+.tempel-blog-result__seo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--tempel-ui-space-3);
+    margin: 0;
+}
+
+.tempel-blog-result__seo > div {
+    padding: var(--tempel-ui-space-4);
+    background: var(--tempel-ui-color-surface-raised);
+    border: 1px solid var(--tempel-ui-color-border);
+    border-radius: var(--tempel-ui-radius-md);
+}
+
+.tempel-blog-result__seo dt {
+    margin-bottom: var(--tempel-ui-space-2);
+    color: var(--tempel-ui-color-text-muted);
+    font-size: var(--tempel-ui-text-xs);
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.tempel-blog-result__seo dd { margin: 0; }
+
+.tempel-blog-result__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--tempel-ui-space-3);
+}
+
+@media (max-width: 782px) {
+    .tempel-blog-generator-card { align-items: stretch; flex-direction: column; }
+    .tempel-blog-result__seo { grid-template-columns: 1fr; }
+    .tempel-blog-result__actions { align-items: stretch; flex-direction: column; }
+    .tempel-content-canvas__bar { align-items: stretch; flex-direction: column; }
+    .tempel-content-canvas__bar select { width: 100%; }
+    .tempel-content-block__fields { grid-template-columns: 1fr; }
 }
 
 /*
@@ -953,4 +1454,100 @@ body.wp-admin.tempel-settings-admin.tempel-theme-light .tempel-stager-step {
         align-items: stretch;
         flex-direction: column;
     }
+}
+
+/* Shared controls on Tempel pages, including legacy settings and Select2 portals. */
+.tempel-settings-admin .tmpl_settings__wrap label.checkbox__switch input[type="checkbox"] {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.tempel-settings-admin .tmpl_settings__wrap label.checkbox__switch .checkbox__switch__slider {
+    background-color: var(--tempel-ui-switch-track);
+    box-shadow: inset 0 0 0 1px var(--tempel-ui-control-border);
+}
+
+.tempel-settings-admin .tmpl_settings__wrap label.checkbox__switch .checkbox__switch__slider::before {
+    background-color: var(--tempel-ui-switch-thumb);
+}
+
+.tempel-settings-admin .tmpl_settings__wrap label.checkbox__switch input:checked + .checkbox__switch__slider {
+    background-color: var(--tempel-ui-color-accent);
+}
+
+.tempel-settings-admin .tmpl_settings__wrap label.checkbox__switch input:checked + .checkbox__switch__slider::before {
+    background-color: var(--tempel-ui-color-accent-text);
+}
+
+.tempel-settings-admin .tmpl_settings__wrap label.checkbox__switch input:focus-visible + .checkbox__switch__slider {
+    box-shadow: var(--tempel-ui-focus);
+}
+
+.tempel-settings-admin .tmpl_settings__wrap label.checkbox__switch input:disabled + .checkbox__switch__slider {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .tmpl_settings__wrap {
+    color-scheme: light;
+    color: var(--tempel-ui-color-text);
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .tmpl_settings__wrap,
+body.wp-admin.tempel-settings-admin.tempel-theme-light .tmpl_settings__wrap :is(.settings__category, .category__header, .settings__field, .settings__footer, hr) {
+    border-color: var(--tempel-ui-color-border) !important;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .tmpl_settings__wrap :is(.category__description, .category__desc, .label__desc, .field__desc, .description, .settings__help) {
+    color: var(--tempel-ui-color-text-muted) !important;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .tmpl_settings__wrap :is(.settings__input__wrap, .tempel-ui-page) :is(select, input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="password"], input[type="number"], input[type="time"], input[type="date"], textarea),
+body.wp-admin.tempel-settings-admin.tempel-theme-light .select2-dropdown input.select2-search__field {
+    color: var(--tempel-ui-color-text) !important;
+    background-color: var(--tempel-ui-color-surface) !important;
+    border-color: var(--tempel-ui-control-border) !important;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .tmpl_settings__wrap :is(input, textarea)::placeholder {
+    color: var(--tempel-ui-color-text-muted) !important;
+    opacity: 1;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .tmpl_settings__wrap .select2-container .select2-selection__rendered li.select2-selection__choice {
+    color: var(--tempel-ui-color-text) !important;
+    background: var(--tempel-ui-color-surface-raised) !important;
+    border-color: var(--tempel-ui-color-border) !important;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .tmpl_settings__wrap .select2-container .select2-selection__choice button {
+    color: var(--tempel-ui-color-text) !important;
+    background: transparent !important;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .tmpl_settings__wrap .select2-container .select2-search__field {
+    color: var(--tempel-ui-color-text) !important;
+    background: transparent !important;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .flatpickr-calendar,
+body.wp-admin.tempel-settings-admin.tempel-theme-light .flatpickr-calendar .flatpickr-time input {
+    color: var(--tempel-ui-color-text) !important;
+    background: var(--tempel-ui-color-surface) !important;
+    border-color: var(--tempel-ui-control-border) !important;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .flatpickr-calendar .flatpickr-time :is(.flatpickr-time-separator, .flatpickr-am-pm) {
+    color: var(--tempel-ui-color-text) !important;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .flatpickr-calendar .numInputWrapper .arrowUp::after {
+    border-bottom-color: var(--tempel-ui-color-text) !important;
+}
+
+body.wp-admin.tempel-settings-admin.tempel-theme-light .flatpickr-calendar .numInputWrapper .arrowDown::after {
+    border-top-color: var(--tempel-ui-color-text) !important;
 }

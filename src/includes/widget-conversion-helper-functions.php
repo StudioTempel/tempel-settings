@@ -12,7 +12,7 @@ function get_form_submissions_by_id(): array
 {
     $days = get_conversion_period_days();
     $form_ids = get_selected_forms();
-    
+
     if (is_wp_error($form_ids)) {
         return [];
     }
@@ -20,9 +20,30 @@ function get_form_submissions_by_id(): array
     if (!is_array($form_ids)) {
         return [];
     }
-    
+
     $forms_submissions = [];
-    
+
+    $now = time();
+    $end_date = gmdate('Y-m-d H:i:s', $now);
+    $start_date = gmdate('Y-m-d H:i:s', $now - ($days * DAY_IN_SECONDS));
+
+    $search_criteria = array(
+        'status' => 'active',
+        'trash' => false,
+        'field_filters' => array(
+            array(
+                'key' => 'date_created',
+                'value' => $start_date,
+                'operator' => '>=',
+            ),
+            array(
+                'key' => 'date_created',
+                'value' => $end_date,
+                'operator' => '<=',
+            ),
+        ),
+    );
+
     foreach ($form_ids as $form_id) {
         $form_id = absint($form_id);
         $form = \GFAPI::get_form($form_id);
@@ -33,37 +54,17 @@ function get_form_submissions_by_id(): array
 
         $form_title = $form['title'];
         $form_link = admin_url('admin.php?page=gf_entries&view=entries&id=' . $form_id);
-        
-        $end_date = gmdate('Y-m-d H:i:s');
-        $start_date = gmdate('Y-m-d H:i:s', time() - ($days * DAY_IN_SECONDS));
-        
-        $search_criteria = array(
-            'status' => 'active',
-            'trash' => false,
-            'field_filters' => array(
-                array(
-                    'key' => 'date_created',
-                    'value' => $start_date,
-                    'operator' => '>=',
-                ),
-                array(
-                    'key' => 'date_created',
-                    'value' => $end_date,
-                    'operator' => '<=',
-                ),
-            ),
-        );
-        
+
         $submission_count = \GFAPI::count_entries($form_id, $search_criteria);
-        
-        
+
+
         $forms_submissions[] = [
             'title' => $form_title,
             'link' => $form_link,
             'submissions' => $submission_count
         ];
     }
-    
+
     return $forms_submissions;
 }
 
@@ -92,65 +93,11 @@ function get_conversion_items(): array
 }
 
 /**
- * Get the total number of submissions in the configured conversion period.
- *
- * @return mixed
+ * Sum the conversion rows, loading them only when a caller has no rows yet.
  */
-function get_total_submissions(): mixed
+function get_total_submissions(?array $items = null): int
 {
-    $days = get_conversion_period_days();
-    $form_ids = get_selected_forms();
-    $form_submissions = 0;
-
-    if (!is_array($form_ids)) {
-        $form_ids = array();
-    }
-    
-    if (class_exists('GFAPI')) {
-        foreach ($form_ids as $form_id) {
-            $form_id = absint($form_id);
-            $form = \GFAPI::get_form($form_id);
-
-            if (!$form || is_wp_error($form)) {
-                continue;
-            }
-
-            $end_date = gmdate('Y-m-d H:i:s');
-            $start_date = gmdate('Y-m-d H:i:s', time() - ($days * DAY_IN_SECONDS));
-
-            // Set up search criteria
-            $search_criteria = array(
-                'status' => 'active',
-                'trash' => false,
-                'field_filters' => array(
-                    array(
-                        'key' => 'date_created',
-                        'value' => $start_date,
-                        'operator' => '>=',
-                    ),
-                    array(
-                        'key' => 'date_created',
-                        'value' => $end_date,
-                        'operator' => '<=',
-                    ),
-                ),
-            );
-
-            $submissions = \GFAPI::count_entries($form_id, $search_criteria);
-
-            $form_submissions += $submissions;
-        }
-    }
-
-    if (include_woocommerce_orders_in_conversions()) {
-        $form_submissions += get_woocommerce_order_conversions_count();
-    }
-
-    if (include_post_type_in_conversions()) {
-        $form_submissions += get_post_type_conversions_count(get_conversion_post_type());
-    }
-    
-    return $form_submissions;
+    return (int) array_sum(array_column($items ?? get_conversion_items(), 'submissions'));
 }
 
 function include_woocommerce_orders_in_conversions(): bool
@@ -273,18 +220,18 @@ function get_conversion_post_type_label(string $post_type): string
 function get_selected_forms(): mixed
 {
     $forms = return_option('tmpl_widget_settings', 'conversion_selected_forms');
-    
+
     if (is_wp_error($forms)) {
         return null;
     }
-    
+
     if (!$forms) {
         return [];
     }
-    
+
     if (!is_array($forms)) {
         $forms = [$forms];
     }
-    
+
     return $forms;
 }
