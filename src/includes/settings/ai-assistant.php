@@ -15,6 +15,7 @@ final class AI_Assistant
     private const OPERATION_BLOG_GENERATION = 'blog_generation';
     private const OPERATION_CONTENT_CANVAS = 'content_canvas';
     private const OPERATION_EDITOR_PREFIX = 'editor_';
+    private const QUICK_EDITOR_ACTIONS = array('shorten', 'improve', 'translate_en', 'translate_nl');
     public const SETTINGS_OPTION = 'tempel_ai_settings';
     private const API_URL = 'https://api.openai.com/v1/responses';
     private const REST_NAMESPACE = 'tempel/v1';
@@ -638,8 +639,9 @@ final class AI_Assistant
             return $limit_error;
         }
 
-        $post = get_post(absint($request->get_param('post_id')));
-        $prompt = $this->build_prompt($actions[$action], $text, $instruction, $post, $format, $html);
+        $quick = in_array($action, self::QUICK_EDITOR_ACTIONS, true);
+        $post = $quick ? null : get_post(absint($request->get_param('post_id')));
+        $prompt = $this->build_prompt($actions[$action], $text, $instruction, $post, $format, $html, !$quick);
         $response = $this->openai_request(array(
             'model' => (string) ($settings['model'] ?? 'gpt-6.1-terra'),
             'store' => false,
@@ -725,6 +727,7 @@ final class AI_Assistant
                 'postId' => get_the_ID(),
                 'maxInputChars' => (int) ($this->settings()['max_input_chars'] ?? 12000),
                 'actions' => $this->actions(),
+                'quickActions' => self::QUICK_EDITOR_ACTIONS,
                 'acfEditorEnabled' => ($this->settings()['acf_editor_enabled'] ?? '') === 'on',
             )
         );
@@ -784,10 +787,10 @@ final class AI_Assistant
         );
     }
 
-    private function build_prompt(string $action, string $text, string $instruction, ?\WP_Post $post, string $format = 'text', string $html = ''): string
+    private function build_prompt(string $action, string $text, string $instruction, ?\WP_Post $post, string $format = 'text', string $html = '', bool $include_dna = true): string
     {
         $parts = array('Actie: ' . $action . '.');
-        $dna = AI_DNA::context();
+        $dna = $include_dna ? AI_DNA::context() : '';
         if ($dna !== '') {
             $parts[] = $dna;
         }

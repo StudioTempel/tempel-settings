@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.21.15
+
+- Het AI-schrijfpaneel groepeert opdrachten onder Snel en Uitgebreid. Snelle tekstbewerking gebruikt een compacte prompt.
+
 ## 4.21.14
 
 - Het AI-schrijfpaneel is compacter, heeft meegroeiende tekstvelden en toont het voorstel pas na het genereren.
