@@ -158,4 +158,14 @@ namespace Tempel {
     $GLOBALS['hub_status_themes'] = false;
     $instance->report_status();
     \hub_status_check(!isset(json_decode($GLOBALS['hub_status_request']['body'], true)['software_inventory']), 'An incomplete inventory does not replace the previous snapshot');
+
+    $capability = ['schema_version' => 1, 'path' => '/api/tempel/v1/security-reports'];
+    $GLOBALS['hub_response'] = ['code' => 200, 'body' => json_encode(['enabled' => false, 'security_reporting' => $capability])];
+    \hub_status_check(Hub_Client::security_reporting_config(true) === $capability, 'Security reporting follows the capability independently of AI access');
+    $security_body = '{"schema_version":1,"web":null}';
+    Hub_Client::send_security_report($security_body);
+    $request = $GLOBALS['hub_status_request'];
+    $headers = $request['headers'];
+    $canonical = implode("\n", [$headers['X-Tempel-Timestamp'], $headers['X-Tempel-Nonce'], 'POST', '/api/tempel/v1/security-reports', hash('sha256', $security_body)]);
+    \hub_status_check($request['body'] === $security_body && $headers['X-Tempel-Signature'] === hash_hmac('sha256', $canonical, 'fixture'), 'Security reports sign the fixed endpoint and exact JSON bytes');
 }

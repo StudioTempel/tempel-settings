@@ -323,7 +323,8 @@
             '<div class="tempel-ai-field"><label for="tempel-ai-result">Voorbeeld</label><div id="tempel-ai-result" class="tempel-ai-result" contenteditable="true" role="textbox" aria-multiline="true"></div></div><button type="button" class="button" id="tempel-ai-apply" disabled>Terugplaatsen in gekozen veld</button>';
         document.body.appendChild(launcher);
         document.body.appendChild(panel);
-        if (tempelAI.acfEditorEnabled === true) {
+        // WordPress localizes top-level booleans as "1" or an empty string.
+        if (tempelAI.acfEditorEnabled === '1' || tempelAI.acfEditorEnabled === true) {
             bindAcfEditors();
             enhanceAcfFields(document);
             if (typeof acf !== 'undefined' && acf.addAction) {

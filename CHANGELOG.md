@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.21.13
+
+- ACF- en WYSIWYG-velden tonen de AI-knop weer wanneer die optie is ingeschakeld.
+
+## 4.21.12
+
+- Securityrapportage v1 meldt beheeraccounts, bestandscontroles, beveiligingsinstellingen en verdachte beheerlogins aan StudioTempel Hub zodra de gekoppelde Hub dit ondersteunt.
+
 ## 4.21.11
 
 - Stager gebruikt phpseclib 3.0.58 met de beveiligingsfix voor begrensde verwerking van versleutelde sleutels.

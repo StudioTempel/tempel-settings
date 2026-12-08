@@ -33,6 +33,7 @@ require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/templeton-guidelines.p
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/ai-dna.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/hub-client.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/hub-backup.php';
+require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/hub-security-reporting.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/csp-reporting.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/ai-assistant.php';
 require_once TEMPEL_SETTINGS_DIR . 'src/includes/settings/compact-publish-box.php';
@@ -52,6 +53,7 @@ if(!class_exists('Settings')) {
             new Security_Lock_Auto_Reenable();
             new Hub_Client();
             new Hub_Backup();
+            new Hub_Security_Reporting();
             new Csp_Reporting();
             $ai_assistant = new AI_Assistant();
             new Site_Audit($ai_assistant);

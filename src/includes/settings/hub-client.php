@@ -87,6 +87,24 @@ final class Hub_Client
         return $body;
     }
 
+    public static function security_reporting_config(bool $refresh = false): ?array
+    {
+        $stored = $refresh ? null : get_option(self::OPTION, array());
+        $config = $refresh ? self::fetch_config() : ($stored['config'] ?? null);
+        if (!is_array($config)) return null;
+
+        $capability = $config['security_reporting'] ?? null;
+        return is_array($capability)
+            && ($capability['schema_version'] ?? null) === 1
+            && ($capability['path'] ?? '') === '/api/tempel/v1/security-reports'
+            ? $capability : array();
+    }
+
+    public static function send_security_report(string $body)
+    {
+        return self::signed_request('POST', '/api/tempel/v1/security-reports', $body, 20);
+    }
+
     public static function cached_csp_config(): array
     {
         $stored = get_option(self::OPTION, array());
