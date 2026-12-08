@@ -67,6 +67,13 @@ final class AI_Assistant
                     'instruction' => array('required' => false, 'type' => 'string', 'default' => ''),
                     'format' => array('required' => false, 'type' => 'string', 'default' => 'text'),
                     'html' => array('required' => false, 'type' => 'string', 'default' => ''),
+                    'repeater_fields' => array(
+                        'type' => 'array',
+                        'maxItems' => 16,
+                        'items' => array('type' => 'string', 'maxLength' => 160),
+                        'default' => array(),
+                    ),
+                    'repeater_count' => array('type' => 'integer', 'minimum' => 1, 'maximum' => 5, 'default' => 1),
                 ),
             )
         );
@@ -611,12 +618,23 @@ final class AI_Assistant
 
         $action = sanitize_key((string) $request->get_param('action'));
         $actions = $this->actions();
-        if (!isset($actions[$action])) {
+        $repeater = $action === 'generate_repeater_rows';
+        if (!$repeater && !isset($actions[$action])) {
             return new WP_Error('tempel_ai_invalid_action', __('Kies een geldige schrijfactie.', 'tempel-settings'), array('status' => 400));
         }
 
         $text = trim(wp_strip_all_tags((string) $request->get_param('text')));
         $instruction = trim(sanitize_textarea_field((string) $request->get_param('instruction')));
+        $fields = array();
+        $row_count = 0;
+        if ($repeater) {
+            $fields = array_map('sanitize_text_field', $request->get_param('repeater_fields'));
+            $row_count = (int) $request->get_param('repeater_count');
+            if (!$fields || $instruction === '') {
+                return new WP_Error('tempel_ai_repeater_empty', __('Voeg een opdracht en minimaal één tekstveld toe.', 'tempel-settings'), array('status' => 400));
+            }
+            $text = "Aantal rijen: " . $row_count . "\nVelden in vaste volgorde: " . wp_json_encode($fields);
+        }
         $format = $request->get_param('format') === 'html' ? 'html' : 'text';
         $html = $format === 'html' ? trim(wp_kses_post((string) $request->get_param('html'))) : '';
         $hub_config = Hub_Client::config();
@@ -641,13 +659,14 @@ final class AI_Assistant
 
         $quick = in_array($action, self::QUICK_EDITOR_ACTIONS, true);
         $post = $quick ? null : get_post(absint($request->get_param('post_id')));
-        $prompt = $this->build_prompt($actions[$action], $text, $instruction, $post, $format, $html, !$quick);
+        $prompt = $this->build_prompt($repeater ? 'Nieuwe ACF-repeaterrijen schrijven' : $actions[$action], $text, $instruction, $post, $format, $html, !$quick);
+        $repeater_instructions = 'Schrijf nieuwe rijen op basis van de opdracht en het bedrijfs-DNA. Verzin geen feiten. Geef uitsluitend een JSON-array van rijen. Elke rij is een array met precies één tekstwaarde per opgegeven veld, in dezelfde volgorde. Gebruik platte tekst en geef het gevraagde aantal rijen terug.';
         $response = $this->openai_request(array(
             'model' => (string) ($settings['model'] ?? 'gpt-6.1-terra'),
             'store' => false,
-            'instructions' => $this->templeton_instructions($format === 'html'
+            'instructions' => $this->templeton_instructions($repeater ? $repeater_instructions : ($format === 'html'
                 ? 'Je bent een Nederlandse webredacteur. Geef uitsluitend geldige HTML terug, zonder uitleg of markdown-codeblokken. Behoud de bestaande documentstructuur, kopniveaus, paragrafen, links, lijsten, strong/em en CSS-klassen. Voeg geen scripts, formulieren, iframes of event-attributen toe. Verzin geen feiten, namen, prijzen of beloften.'
-                : 'Je bent een Nederlandse webredacteur. Geef uitsluitend de gevraagde eindtekst, zonder uitleg, aanhalingstekens of markdown-codeblokken. Verzin geen feiten, namen, prijzen of beloften. Behoud de betekenis tenzij de gebruiker uitdrukkelijk iets anders vraagt.', in_array($action, array('generate', 'generate_section'), true)),
+                : 'Je bent een Nederlandse webredacteur. Geef uitsluitend de gevraagde eindtekst, zonder uitleg, aanhalingstekens of markdown-codeblokken. Verzin geen feiten, namen, prijzen of beloften. Behoud de betekenis tenzij de gebruiker uitdrukkelijk iets anders vraagt.'), in_array($action, array('generate', 'generate_section'), true)),
             'input' => $prompt,
             'max_output_tokens' => (int) ($settings['max_output_tokens'] ?? 1200),
         ), self::OPERATION_EDITOR_PREFIX . $action, 60, $api_key);
@@ -670,6 +689,20 @@ final class AI_Assistant
         $input_tokens = absint($body['usage']['input_tokens'] ?? 0);
         $output_tokens = absint($body['usage']['output_tokens'] ?? 0);
         $this->record_usage($input_tokens, $output_tokens);
+
+        if ($repeater) {
+            $rows = json_decode($this->strip_markdown_fence($output), true);
+            $valid_rows = array();
+            foreach (is_array($rows) ? array_slice($rows, 0, $row_count) : array() as $row) {
+                if (is_array($row) && count($row) === count($fields) && count(array_filter($row, 'is_string')) === count($fields)) {
+                    $valid_rows[] = array_values(array_map('sanitize_textarea_field', $row));
+                }
+            }
+
+            return $valid_rows
+                ? new WP_REST_Response(array('rows' => $valid_rows), 200)
+                : new WP_Error('tempel_ai_repeater_response', __('Er zijn geen bruikbare rijen ontvangen. Probeer het opnieuw.', 'tempel-settings'), array('status' => 502));
+        }
 
         if ($format === 'html') {
             $output = wp_kses_post($this->strip_markdown_fence($output));
@@ -1458,7 +1491,7 @@ final class AI_Assistant
 
     private function strip_markdown_fence(string $value): string
     {
-        $value = preg_replace('/^\s*```(?:html)?\s*/i', '', $value) ?? $value;
+        $value = preg_replace('/^\s*```(?:html|json)?\s*/i', '', $value) ?? $value;
         return preg_replace('/\s*```\s*$/', '', $value) ?? $value;
     }
 

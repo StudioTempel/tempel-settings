@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.21.17
+
+- ACF-repeaters kunnen tot vijf bewerkbare rijen per AI-opdracht voorstellen.
+- De AI-knop voor ACF WYSIWYG staat in de werkbalk van de editor.
+
 ## 4.21.16
 
 - Het AI-schrijfpaneel kiest automatisch de context op basis van de gekozen schrijfactie.

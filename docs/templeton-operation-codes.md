@@ -11,6 +11,7 @@ De plugin stuurt onderstaande vaste `operation`-waarden naar `POST /api/tempel/v
 
 - `editor_generate` — nieuwe tekst schrijven.
 - `editor_generate_section` — een websiteonderdeel schrijven.
+- `editor_generate_repeater_rows` — nieuwe rijen voorstellen voor een ACF-repeater.
 - `editor_rewrite` — bestaande tekst herschrijven.
 - `editor_improve` — spelling en leesbaarheid verbeteren.
 - `editor_shorten` — tekst verkorten.

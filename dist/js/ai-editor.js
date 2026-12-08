@@ -180,38 +180,180 @@
         if (field.classList.contains('acf-field-wysiwyg')) {
             var editorElement = field.querySelector(':scope > .acf-input textarea.wp-editor-area');
             if (!editorElement) return null;
-            if (typeof tinymce !== 'undefined' && tinymce.get(editorElement.id)) return { type: 'acf-wysiwyg', editorId: editorElement.id, label: acfFieldLabel(editorElement) };
+            var editor = typeof tinymce !== 'undefined' && tinymce.get(editorElement.id);
+            if (editor && !editor.isHidden()) return { type: 'acf-wysiwyg', editorId: editorElement.id, label: acfFieldLabel(editorElement) };
             return { type: 'acf-input', element: editorElement, label: acfFieldLabel(editorElement) };
         }
         var element = field.querySelector(':scope > .acf-input textarea, :scope > .acf-input input[type="text"], :scope > .acf-input input[type="search"], :scope > .acf-input input[type="url"], :scope > .acf-input input[type="email"]');
         return element ? { type: 'acf-input', element: element, label: acfFieldLabel(element) } : null;
     }
 
+    function repeaterTextFields(row) {
+        return Array.from(row.querySelectorAll('.acf-field-text, .acf-field-textarea, .acf-field-wysiwyg')).filter(function (field) {
+            var parentField = field.parentElement.closest('.acf-field');
+            return field.closest('.acf-row') === row && parentField && parentField.classList.contains('acf-field-repeater') && field.dataset.key;
+        });
+    }
+
+    function openRepeaterDialog(repeater, addRow, fields) {
+        var dialog = document.createElement('dialog');
+        dialog.className = 'tempel-ai-panel tempel-ai-repeater-dialog';
+        dialog.setAttribute('aria-labelledby', 'tempel-ai-repeater-title');
+        dialog.innerHTML = '<header><h2 id="tempel-ai-repeater-title">Genereer rijen</h2><button type="button" aria-label="Sluiten">×</button></header>' +
+            '<form><div class="tempel-ai-field"><label for="tempel-ai-repeater-instruction">Wat wil je toevoegen?</label><textarea id="tempel-ai-repeater-instruction" rows="2" required maxlength="2000"></textarea></div>' +
+            '<div class="tempel-ai-field"><label for="tempel-ai-repeater-count">Aantal rijen</label><select id="tempel-ai-repeater-count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>' +
+            '<button type="submit" class="button button-primary">Maak voorstel</button></form><p class="tempel-ai-status" role="status"></p>' +
+            '<div class="tempel-ai-repeater-proposals"></div><button type="button" class="button button-primary tempel-ai-add-proposals" hidden>Rijen toevoegen</button>';
+        var form = dialog.querySelector('form');
+        var status = dialog.querySelector('[role="status"]');
+        var proposals = dialog.querySelector('.tempel-ai-repeater-proposals');
+        var apply = dialog.querySelector('.tempel-ai-add-proposals');
+        dialog.querySelector('header button').addEventListener('click', function () { dialog.close(); });
+        dialog.addEventListener('close', function () { dialog.remove(); });
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var submit = form.querySelector('[type="submit"]');
+            var instruction = form.querySelector('textarea').value.trim();
+            if (!instruction) return;
+            submit.disabled = true;
+            apply.disabled = true;
+            status.textContent = 'Voorstel wordt gemaakt…';
+            wp.apiFetch({ path: tempelAI.path, method: 'POST', data: {
+                post_id: tempelAI.postId,
+                action: 'generate_repeater_rows',
+                instruction: instruction,
+                repeater_fields: fields.map(function (field) { return field.label; }),
+                repeater_count: Number(form.querySelector('select').value)
+            } }).then(function (response) {
+                proposals.replaceChildren();
+                response.rows.forEach(function (values, index) {
+                    var proposal = document.createElement('fieldset');
+                    var legend = document.createElement('legend');
+                    legend.textContent = 'Rij ' + (index + 1);
+                    proposal.appendChild(legend);
+                    fields.forEach(function (field, column) {
+                        var label = document.createElement('label');
+                        label.className = 'tempel-ai-field';
+                        label.append(field.label);
+                        var input = document.createElement('textarea');
+                        input.rows = 2;
+                        input.value = values[column];
+                        label.appendChild(input);
+                        proposal.appendChild(label);
+                    });
+                    var remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'button';
+                    remove.textContent = 'Verwijder rij';
+                    remove.addEventListener('click', function () {
+                        proposal.remove();
+                        apply.hidden = !proposals.children.length;
+                    });
+                    proposal.appendChild(remove);
+                    proposals.appendChild(proposal);
+                });
+                status.textContent = 'Voorstel klaar.';
+                apply.hidden = !proposals.children.length;
+            }).catch(function (error) {
+                status.textContent = error && error.message ? error.message : 'De opdracht is mislukt.';
+            }).finally(function () {
+                submit.disabled = false;
+                apply.disabled = false;
+            });
+        });
+        apply.addEventListener('click', function () {
+            if (!document.body.contains(addRow)) {
+                status.textContent = 'Deze repeater is verwijderd.';
+                return;
+            }
+            var rowSelector = ':scope > table > tbody > .acf-row:not(.acf-clone)';
+            for (var proposal of Array.from(proposals.children)) {
+                var oldRows = new Set(repeater.querySelectorAll(rowSelector));
+                addRow.click();
+                var row = Array.from(repeater.querySelectorAll(rowSelector)).find(function (item) { return !oldRows.has(item); });
+                if (!row) {
+                    status.textContent = 'De repeater kan geen extra rijen toevoegen. De resterende voorstellen staan hieronder.';
+                    return;
+                }
+                var values = proposal.querySelectorAll('textarea');
+                repeaterTextFields(row).forEach(function (field) {
+                    var index = fields.findIndex(function (definition) { return definition.key === field.dataset.key; });
+                    var target = targetFromAcfField(field);
+                    if (index < 0 || !target) return;
+                    var wysiwyg = field.classList.contains('acf-field-wysiwyg');
+                    var editorId = target.editorId || (wysiwyg && target.element.id);
+                    if (!editorId || !applyToTinyMce({ editorId: editorId }, values[index].value, 'text')) {
+                        applyToAcfInput(target, wysiwyg && values[index].value ? textToHtml(values[index].value) : values[index].value);
+                    }
+                });
+                proposal.remove();
+            }
+            dialog.close();
+        });
+        document.body.appendChild(dialog);
+        dialog.showModal();
+    }
+
+    function enhanceAcfRepeaters(root) {
+        var fields = Array.from(root.querySelectorAll('.acf-field-repeater'));
+        var parent = root.closest && root.closest('.acf-field-repeater');
+        if (parent) fields.push(parent);
+        fields.forEach(function (field) {
+            if (field.closest('.acf-clone')) return;
+            var repeater = field.querySelector(':scope > .acf-input > .acf-repeater');
+            if (!repeater || repeater.querySelector(':scope > .acf-actions > .tempel-ai-repeater-button')) return;
+            var addRow = repeater.querySelector(':scope > .acf-actions > [data-event="add-row"]');
+            var template = repeater.querySelector(':scope > table > tbody > .acf-clone');
+            if (!addRow || !template) return;
+            var schema = repeaterTextFields(template).slice(0, 16).map(function (subfield) {
+                var label = subfield.querySelector(':scope > .acf-label > label') || repeater.querySelector(':scope > table > thead th[data-key="' + CSS.escape(subfield.dataset.key) + '"]');
+                return { key: subfield.dataset.key, label: (label ? label.textContent.trim() : subfield.dataset.name || subfield.dataset.key).slice(0, 160) };
+            });
+            if (!schema.length) return;
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'button tempel-ai-repeater-button';
+            button.textContent = '✦ Genereer rijen';
+            button.addEventListener('click', function () { openRepeaterDialog(repeater, addRow, schema); });
+            addRow.after(button);
+        });
+    }
+
     function enhanceAcfFields(root) {
         var scope = root && root.querySelectorAll ? root : document;
+        enhanceAcfRepeaters(scope);
         var selector = '.acf-field-text, .acf-field-textarea, .acf-field-wysiwyg, .acf-field-url, .acf-field-email';
         var fields = [];
         if (scope.matches && scope.matches(selector)) fields.push(scope);
         fields = fields.concat(Array.prototype.slice.call(scope.querySelectorAll(selector)));
+        var parentField = scope.closest && scope.closest(selector);
+        if (parentField && !fields.includes(parentField)) fields.push(parentField);
         fields.forEach(function (field) {
-            if (field.querySelector(':scope > .acf-label .tempel-ai-inline-button')) return;
-            var label = field.querySelector(':scope > .acf-label');
-            if (!label || !targetFromAcfField(field)) return;
-            var button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'tempel-ai-inline-button';
-            button.setAttribute('aria-label', 'AI gebruiken voor ' + acfFieldLabel(field));
-            button.innerHTML = '<span aria-hidden="true">✦</span> AI';
-            button.addEventListener('mousedown', function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-                var target = targetFromAcfField(field);
-                if (!target) return;
-                state.lastAcfTarget = target;
-                var selection = selectionFromAcf(target);
-                if (selection) openPanel(selection);
+            if (field.closest('.acf-clone') || !targetFromAcfField(field)) return;
+            var wysiwyg = field.classList.contains('acf-field-wysiwyg');
+            var hosts = wysiwyg ? [
+                field.querySelector(':scope > .acf-input .mce-toolbar > .mce-container-body'),
+                field.querySelector(':scope > .acf-input .quicktags-toolbar'),
+                field.querySelector(':scope > .acf-input .wp-editor-tools')
+            ] : [field.querySelector(':scope > .acf-label')];
+            hosts.forEach(function (host) {
+                if (!host || host.querySelector(':scope > .tempel-ai-inline-button')) return;
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'tempel-ai-inline-button' + (wysiwyg ? ' tempel-ai-toolbar-button' : '');
+                button.setAttribute('aria-label', 'AI gebruiken voor ' + acfFieldLabel(field));
+                button.innerHTML = '<span aria-hidden="true">✦</span> AI';
+                button.addEventListener('mousedown', function (event) { event.preventDefault(); });
+                button.addEventListener('click', function () {
+                    var target = targetFromAcfField(field);
+                    if (!target) return;
+                    state.lastAcfTarget = target;
+                    var selection = selectionFromAcf(target);
+                    if (selection) openPanel(selection);
+                });
+                if (wysiwyg) host.appendChild(button);
+                else host.insertBefore(button, host.firstChild);
             });
-            label.insertBefore(button, label.firstChild);
         });
         var launcher = document.getElementById('tempel-ai-launcher');
         if (launcher && document.querySelector('.tempel-ai-inline-button')) launcher.hidden = true;
