@@ -109,6 +109,21 @@ body.tempel-theme-light .tempel-ai-status.is-error { color: #a8291b; }
 .tempel-ai-repeater-proposals legend { padding-inline: 5px; font-weight: 600; }
 .tempel-ai-repeater-proposals textarea { resize: vertical; }
 
-.acf-field-wysiwyg .tempel-ai-toolbar-button { float: none; vertical-align: middle; margin: 2px 4px; }
+.acf-field-wysiwyg button.tempel-ai-toolbar-button {
+    float: none;
+    vertical-align: middle;
+    margin: 2px 4px;
+    padding: 2px 9px;
+    color: #1d2327;
+    background: #f3f438;
+    border: 1px solid #d8d91e;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+}
+.acf-field-wysiwyg button.tempel-ai-toolbar-button span { color: inherit; }
+.acf-field-wysiwyg button.tempel-ai-toolbar-button:hover,
+.acf-field-wysiwyg button.tempel-ai-toolbar-button:focus-visible { background: #ffff55; border-color: #8c8d00; }
 .wp-editor-wrap.tmce-active:has(.mce-toolbar .tempel-ai-toolbar-button) .wp-editor-tools > .tempel-ai-toolbar-button,
 .wp-editor-wrap.html-active:has(.quicktags-toolbar .tempel-ai-toolbar-button) .wp-editor-tools > .tempel-ai-toolbar-button { display: none; }
