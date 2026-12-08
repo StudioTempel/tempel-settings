@@ -40,7 +40,8 @@
     --tempel-ui-content-width: 1120px;
 }
 
-body.tempel-theme-light {
+body.tempel-theme-light,
+.tempel-blog-dialog.tempel-theme-light {
     --tempel-ui-color-canvas: #f4f4f2;
     --tempel-ui-color-surface: #fff;
     --tempel-ui-color-surface-raised: #f5f5f3;

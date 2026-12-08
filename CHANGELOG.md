@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.21.21
+
+- De gele generatieknop in posttypeoverzichten neemt minder ruimte in.
+
+## 4.21.20
+
+- De gele generatieknop in posttypeoverzichten toont een AI-icoon en de naam van het posttype.
+
+## 4.21.19
+
+- Open de contentgenerator als overlay vanuit het WordPress-overzicht van ondersteunde posttypes.
+
 ## 4.21.18
 
 - De AI-knop in de ACF WYSIWYG-werkbalk heeft dezelfde gele stijl.

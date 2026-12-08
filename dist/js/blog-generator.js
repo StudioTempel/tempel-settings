@@ -1,6 +1,8 @@
 (function () {
     'use strict';
     var proposal = null;
+    var listOverlay = Boolean(tempelBlogGenerator.overlay);
+    var mediaOpen = false;
     var targets = Array.isArray(tempelBlogGenerator.targets) ? tempelBlogGenerator.targets : [];
     function node(id) { return document.getElementById(id); }
     function text(id, value) { var element = node(id); if (element) element.textContent = value || ''; }
@@ -47,10 +49,15 @@
                 update();
             });
             var scroll = dialog.scrollTop;
+            var generatorOverlay = node('tempel-post-generator');
+            mediaOpen = true;
             dialog.close();
+            if (generatorOverlay && generatorOverlay.open) generatorOverlay.close();
             frame.once('close', function () {
                 frame.detach();
+                if (generatorOverlay && !generatorOverlay.open) generatorOverlay.showModal();
                 dialog.showModal();
+                mediaOpen = false;
                 dialog.scrollTop = scroll;
                 choose.focus({ preventScroll: true });
             });
@@ -170,7 +177,7 @@
         var canvas = node('tempel-blog-content'); var target = targetById(proposal && proposal.target);
         removeCanvasEditors();
         canvas.replaceChildren();
-        if (!target) {
+        if (!target || !target.layouts.length) {
             if (proposal) {
                 var heading = document.createElement('h3');
                 heading.textContent = 'Hoofdtekst';
@@ -216,7 +223,7 @@
         if (!(proposal.blocks || []).length) { var empty = document.createElement('p'); empty.className = 'tempel-content-canvas__empty'; empty.textContent = 'Voeg een eerste onderdeel toe.'; canvas.appendChild(empty); }
         initializeCanvasEditors();
     }
-    function configureCanvas(target) { var select = node('tempel-canvas-add-layout'); var add = node('tempel-canvas-add'); select.replaceChildren(); if (!target) { select.hidden = true; add.hidden = true; return; } (target.layouts || []).forEach(function (layout) { var option = document.createElement('option'); option.value = layout.name; option.textContent = layout.label; select.appendChild(option); }); select.hidden = false; add.hidden = false; }
+    function configureCanvas(target) { var select = node('tempel-canvas-add-layout'); var add = node('tempel-canvas-add'); select.replaceChildren(); if (!target || !target.layouts.length) { select.hidden = true; add.hidden = true; return; } (target.layouts || []).forEach(function (layout) { var option = document.createElement('option'); option.value = layout.name; option.textContent = layout.label; select.appendChild(option); }); select.hidden = false; add.hidden = false; }
     var chatId = new URLSearchParams(location.search).get('chat') || String(Date.now());
     var saved = false;
 
@@ -233,6 +240,7 @@
     }
 
     function saveChat() {
+        if (listOverlay) return;
         var topic = node('tempel-blog-topic').value.trim();
         if (!topic) return;
         var entry = { id: chatId, topic: topic, target: node('tempel-blog-target').value,
@@ -453,7 +461,7 @@
         var open = node('tempel-blog-open'); var dialog = node('tempel-blog-dialog'); if (!open || !dialog) return; var targetSelect = node('tempel-blog-target');
         var choices = node('tempel-chat-types');
         var typeReply = node('tempel-chat-type-reply');
-        var targetOptions = [{ id: 'blog', label: targetSelect.dataset.blogLabel }];
+        var targetOptions = listOverlay ? [] : [{ id: 'blog', label: targetSelect.dataset.blogLabel }];
         var typeCounts = new Map();
         targets.forEach(function (target) {
             typeCounts.set(target.post_type_label, (typeCounts.get(target.post_type_label) || 0) + 1);
@@ -479,6 +487,30 @@
             button.addEventListener('click', function () { chooseType(option, true); });
             choices.appendChild(button);
         });
+        if (listOverlay) {
+            var overlay = node('tempel-post-generator');
+            var heading = document.querySelector('#wpbody-content .wrap .wp-heading-inline');
+            var addNew = heading && heading.parentElement.querySelector('.page-title-action');
+            var anchor = addNew || heading;
+            if (anchor) {
+                var launch = button(tempelBlogGenerator.launchLabel, 'tempel-post-generator-launch', function () {
+                    overlay.showModal();
+                    if (targetSelect.value) node('tempel-blog-topic').focus();
+                });
+                var icon = document.createElement('span');
+                icon.setAttribute('aria-hidden', 'true');
+                icon.textContent = '✦';
+                launch.prepend(icon);
+                anchor.after(launch);
+            }
+            overlay.querySelector('[data-tempel-close-generator]').addEventListener('click', function () { overlay.close(); });
+            overlay.addEventListener('close', function () { if (saved && !mediaOpen) location.reload(); });
+            if (targetOptions.length === 1) {
+                chooseType(targetOptions[0], false);
+                node('tempel-chat-type-question').hidden = true;
+                typeReply.hidden = true;
+            }
+        }
         typeReply.addEventListener('click', function () {
             if (node('tempel-blog-generate').disabled || saved) return;
             choices.hidden = false;
@@ -499,7 +531,7 @@
         node('tempel-chat-skip').addEventListener('click', function () {
             if (pendingQuestions.length) answerQuestion(true);
         });
-        var recent = recentChats().find(function (chat) { return chat.id === chatId; });
+        var recent = !listOverlay && recentChats().find(function (chat) { return chat.id === chatId; });
         if (recent) {
             chooseType(targetOptions.find(function (option) { return option.id === recent.target; }) || targetOptions[0], false);
             node('tempel-blog-topic').value = recent.topic;

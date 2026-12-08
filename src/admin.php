@@ -865,6 +865,23 @@ if (!class_exists('Admin')) {
                 return;
             }
             
+            if ($screen->base === 'edit' && AI_Assistant::can_use_studio_locally()) {
+                $post_type = get_post_type_object($screen->post_type);
+                if ($post_type && $post_type->public && current_user_can($post_type->cap->create_posts)) {
+                    $targets = AI_Assistant::post_list_generator_targets($post_type->name);
+                    if ($targets) {
+                        wp_enqueue_style('tempel-admin-tokens', TEMPEL_SETTINGS_ASSET_URL . 'css/admin-tokens.css', array(), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'css/admin-tokens.css'));
+                        wp_enqueue_style('tempel-admin-components', TEMPEL_SETTINGS_ASSET_URL . 'css/admin-components.css', array('tempel-admin-tokens'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'css/admin-components.css'));
+                        wp_register_script('tempel-analysis-activity', TEMPEL_SETTINGS_ASSET_URL . 'js/analysis-activity.js', array(), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/analysis-activity.js'), true);
+                        $this->enqueue_content_generator($targets, true);
+                        $can_publish = current_user_can($post_type->cap->publish_posts);
+                        add_action('admin_footer', static function () use ($can_publish): void {
+                            Overview_Settings::blog_generator(true, $can_publish);
+                        });
+                    }
+                }
+            }
+
             if ($this->is_tempel_settings_screen($screen->id)) {
                 $current_page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
                 wp_enqueue_style('tempel-admin-tokens', TEMPEL_SETTINGS_ASSET_URL . 'css/admin-tokens.css', array(), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'css/admin-tokens.css'));
@@ -938,18 +955,7 @@ if (!class_exists('Admin')) {
                     ));
                 }
                 if ($studio_enabled && in_array($current_page, array('tempel-settings', 'tempel-new-content', 'tempel-trend-watcher'), true)) {
-                    if ($current_page === 'tempel-new-content') {
-                        wp_enqueue_editor();
-                        if (current_user_can('upload_files')) wp_enqueue_media();
-                    }
-                    wp_enqueue_script('tempel-blog-generator', TEMPEL_SETTINGS_ASSET_URL . 'js/blog-generator.js', array('wp-api-fetch', 'tempel-analysis-activity'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/blog-generator.js'), true);
-                    wp_localize_script('tempel-blog-generator', 'tempelBlogGenerator', array(
-                        'startPath' => '/tempel/v1/ai/blog/start',
-                        'statusPath' => '/tempel/v1/ai/blog/status/',
-                        'createPath' => '/tempel/v1/ai/blog/create',
-                        'nonce' => wp_create_nonce('wp_rest'),
-                        'targets' => $current_page === 'tempel-new-content' ? array_values(AI_Assistant::content_canvas_targets()) : array(),
-                    ));
+                    $this->enqueue_content_generator($current_page === 'tempel-new-content' ? AI_Assistant::content_canvas_targets() : array(), false, $current_page === 'tempel-new-content');
                 }
                 // Use the release version so browsers cannot keep an older settings script
                 // after a plugin update whose source file timestamp stayed unchanged.
@@ -969,6 +975,26 @@ if (!class_exists('Admin')) {
                     ));
                 }
             }
+        }
+
+        private function enqueue_content_generator(array $targets, bool $overlay = false, bool $editor = true): void
+        {
+            if ($editor) {
+                wp_enqueue_editor();
+                if (current_user_can('upload_files')) wp_enqueue_media();
+            }
+            wp_enqueue_script('tempel-blog-generator', TEMPEL_SETTINGS_ASSET_URL . 'js/blog-generator.js', array('wp-api-fetch', 'tempel-analysis-activity'), filemtime(TEMPEL_SETTINGS_ASSET_DIR . 'js/blog-generator.js'), true);
+            $targets = array_values($targets);
+            wp_localize_script('tempel-blog-generator', 'tempelBlogGenerator', array(
+                'startPath' => '/tempel/v1/ai/blog/start',
+                'statusPath' => '/tempel/v1/ai/blog/status/',
+                'createPath' => '/tempel/v1/ai/blog/create',
+                'nonce' => wp_create_nonce('wp_rest'),
+                'targets' => $targets,
+                'overlay' => $overlay,
+                // translators: %s is the singular name of the current post type.
+                'launchLabel' => $overlay ? sprintf(__('Genereer %s', 'tempel-settings'), $targets[0]['post_type_label']) : '',
+            ));
         }
 
         public function add_admin_body_class(string $classes): string

@@ -986,6 +986,31 @@ body.wp-admin.tempel-settings-admin .tempel-mail-editor-field textarea.wp-editor
     box-shadow: var(--tempel-ui-shadow-lg);
 }
 
+.wrap button.tempel-post-generator-launch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: 8px;
+    padding: 3px 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    vertical-align: middle;
+    color: #1d2327;
+    background: #f3f438;
+    border: 1px solid #d8d91e;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.tempel-post-generator-launch > span { font-size: 11px; }
+.wrap button.tempel-post-generator-launch:hover { background: #ffff55; border-color: #8c8d00; }
+.wrap button.tempel-post-generator-launch:focus-visible { outline: 2px solid #1d2327; outline-offset: 2px; }
+.tempel-post-generator { width: min(720px, calc(100vw - 32px)); }
+.tempel-post-generator .tempel-chat { padding-block: 0; }
+.tempel-blog-dialog:not([open]) { display: none; }
+
 .tempel-blog-dialog::backdrop {
     background: rgba(0, 0, 0, .62);
     backdrop-filter: blur(3px);
@@ -1005,6 +1030,8 @@ body.wp-admin.tempel-settings-admin .tempel-mail-editor-field textarea.wp-editor
     padding-bottom: var(--tempel-ui-space-4);
     border-bottom: 1px solid var(--tempel-ui-color-border);
 }
+
+.tempel-blog-dialog__shell > header h2 { color: var(--tempel-ui-color-text); }
 
 .tempel-blog-dialog__shell header h2,
 .tempel-blog-dialog__shell header p {

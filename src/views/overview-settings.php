@@ -21,7 +21,7 @@ final class Overview_Settings extends Page
                 <?php
                 if ($this->menu_slug === 'tempel-new-content') {
                     if (AI_Assistant::can_use_studio_locally()) {
-                        $this->blog_generator();
+                        self::blog_generator();
                     } else {
                         echo '<p>' . esc_html__('Tempel Studio is niet beschikbaar voor dit account.', 'tempel-settings') . '</p>';
                     }
@@ -136,10 +136,17 @@ final class Overview_Settings extends Page
         echo '</li>';
     }
 
-    private function blog_generator(): void
+    public static function blog_generator(bool $overlay = false, bool $can_publish = true): void
     {
-        $topic = sanitize_text_field(wp_unslash($_GET['topic'] ?? ''));
+        $settings = $overlay ? get_option('tmpl_settings', array()) : array();
+        $theme = ($settings['admin_light_theme'] ?? '') === 'on' ? ' tempel-theme-light' : '';
+        $topic = $overlay ? '' : sanitize_text_field(wp_unslash($_GET['topic'] ?? ''));
         ?>
+        <?php if ($overlay) : ?>
+            <dialog id="tempel-post-generator" class="tempel-blog-dialog tempel-post-generator<?php echo esc_attr($theme); ?>" aria-labelledby="tempel-post-generator-title">
+                <div class="tempel-blog-dialog__shell">
+                    <header><h2 id="tempel-post-generator-title"><?php esc_html_e('Nieuwe content', 'tempel-settings'); ?></h2><button type="button" class="tempel-blog-dialog__close" data-tempel-close-generator aria-label="<?php esc_attr_e('Sluiten', 'tempel-settings'); ?>">×</button></header>
+        <?php endif; ?>
         <section id="tempel-blog-form" class="tempel-blog-form tempel-chat">
                     <p class="tempel-chat__bubble" id="tempel-chat-type-question"><?php esc_html_e('Wat wil je maken?', 'tempel-settings'); ?></p>
                     <div id="tempel-chat-types" class="tempel-chat__types" role="group" aria-labelledby="tempel-chat-type-question"></div>
@@ -174,7 +181,11 @@ final class Overview_Settings extends Page
                         </div>
                     </div>
         </section>
-        <dialog id="tempel-blog-dialog" class="tempel-blog-dialog">
+        <?php if ($overlay) : ?>
+                </div>
+            </dialog>
+        <?php endif; ?>
+        <dialog id="tempel-blog-dialog" class="tempel-blog-dialog<?php echo esc_attr($theme); ?>">
             <form method="dialog" class="tempel-blog-dialog__shell">
                 <header><h2><?php esc_html_e('Content Canvas', 'tempel-settings'); ?></h2><button type="submit" formnovalidate class="tempel-blog-dialog__close" aria-label="<?php esc_attr_e('Sluiten', 'tempel-settings'); ?>">×</button></header>
                 <section id="tempel-blog-result" class="tempel-blog-result" hidden>
@@ -187,7 +198,7 @@ final class Overview_Settings extends Page
                     <div class="tempel-content-canvas__bar"><strong><?php esc_html_e('Opbouw', 'tempel-settings'); ?></strong><select id="tempel-canvas-add-layout" hidden></select><button type="button" class="button button-secondary" id="tempel-canvas-add" hidden><?php esc_html_e('Onderdeel toevoegen', 'tempel-settings'); ?></button></div>
                     <div id="tempel-blog-content" class="tempel-blog-result__content tempel-content-canvas"></div>
                     <dl class="tempel-blog-result__seo"><div><dt><?php esc_html_e('SEO-titel', 'tempel-settings'); ?></dt><dd id="tempel-blog-seo-title" contenteditable="true"></dd></div><div><dt><?php esc_html_e('Metabeschrijving', 'tempel-settings'); ?></dt><dd id="tempel-blog-meta-description" contenteditable="true"></dd></div></dl>
-                    <div class="tempel-blog-result__actions"><button type="button" class="button button-secondary" id="tempel-blog-regenerate"><?php esc_html_e('Aanpassen', 'tempel-settings'); ?></button><button type="button" class="button button-secondary" id="tempel-blog-draft"><?php esc_html_e('Opslaan als concept', 'tempel-settings'); ?></button><button type="button" class="button button-primary" id="tempel-blog-publish"<?php if (Hub_Client::requires_publication_review()) echo ' hidden'; ?>><?php esc_html_e('Publiceren', 'tempel-settings'); ?></button></div>
+                    <div class="tempel-blog-result__actions"><button type="button" class="button button-secondary" id="tempel-blog-regenerate"><?php esc_html_e('Aanpassen', 'tempel-settings'); ?></button><button type="button" class="button button-secondary" id="tempel-blog-draft"><?php esc_html_e('Opslaan als concept', 'tempel-settings'); ?></button><button type="button" class="button button-primary" id="tempel-blog-publish"<?php if (!$can_publish || Hub_Client::requires_publication_review()) echo ' hidden'; ?>><?php esc_html_e('Publiceren', 'tempel-settings'); ?></button></div>
                     <p id="tempel-blog-save-message" class="tempel-ui-field__help" aria-live="polite"></p>
                 </section>
             </form>
