@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.21.24
+
+- Het prullenbakicoon in de WordPress-admin wordt vanuit de plugin geladen.
+
 ## 4.21.21
 
 - De gele generatieknop in posttypeoverzichten neemt minder ruimte in.
