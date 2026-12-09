@@ -3,6 +3,7 @@
 ## 4.21.24
 
 - Het prullenbakicoon in de WordPress-admin wordt vanuit de plugin geladen.
+- De Tempel-branding herstelt het dashboardicoon met vier vlakjes en verbergt het huisicoon naast de sitenaam op desktop.
 
 ## 4.21.21
 
