@@ -507,7 +507,8 @@ if (!class_exists('Admin')) {
                     ? \Tempel\Core\SecretStore::encrypt(sanitize_text_field(wp_unslash($input['api_key'])))
                     : (string) ($current['api_key'] ?? ''),
                 'model' => in_array($model, $allowed_models, true) ? $model : 'gpt-6.1-terra',
-                'roles' => AI_Assistant::allowed_roles(array('roles' => $roles)) ?: array('administrator'),
+                'roles' => $roles ?: array('administrator'),
+                'editor_role_enabled' => in_array('editor', $roles, true),
                 'daily_user_limit' => max(1, min(500, absint($input['daily_user_limit'] ?? 25))),
                 'monthly_site_limit' => max(1, min(100000, absint($input['monthly_site_limit'] ?? 1000))),
                 'monthly_token_limit' => max(10000, min(100000000, absint($input['monthly_token_limit'] ?? 1000000))),

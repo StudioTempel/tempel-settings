@@ -741,7 +741,8 @@ final class AI_Assistant
         }
 
         $screen = get_current_screen();
-        if (!$screen || $screen->base !== 'post' || !current_user_can('edit_posts') || !$this->is_enabled()) {
+        $post_type = $screen && $screen->base === 'post' ? get_post_type_object($screen->post_type) : null;
+        if (!$post_type || !current_user_can($post_type->cap->edit_posts) || !$this->is_enabled()) {
             return;
         }
 
@@ -797,7 +798,14 @@ final class AI_Assistant
 
     public static function allowed_roles(array $settings): array
     {
-        return array_values(array_diff((array) ($settings['roles'] ?? array('administrator')), array('editor')));
+        $roles = (array) ($settings['roles'] ?? array('administrator'));
+
+        // Older settings may still list the previously blocked Editor role.
+        if (($settings['editor_role_enabled'] ?? false) !== true) {
+            $roles = array_diff($roles, array('editor'));
+        }
+
+        return array_values($roles);
     }
 
     public static function can_use_studio_locally(): bool

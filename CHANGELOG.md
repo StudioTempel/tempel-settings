@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.21.25
+
+- Beheerders kunnen de rol Redacteur expliciet toegang geven tot de AI-functies.
+
 ## 4.21.24
 
 - Het prullenbakicoon in de WordPress-admin wordt vanuit de plugin geladen.

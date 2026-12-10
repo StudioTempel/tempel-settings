@@ -177,10 +177,10 @@ final class AI_Settings extends Page
         $selected = AI_Assistant::allowed_roles($settings);
         ?>
         <div class="settings__field"><div class="settings__field__inner">
-            <div class="settings__label__wrap"><span class="tempel-field-label"><?php esc_html_e('Toegestane rollen', 'tempel-settings'); ?></span><span class="label__desc"><?php esc_html_e('WordPress controleert daarnaast altijd of de gebruiker het bericht mag bewerken.', 'tempel-settings'); ?></span></div>
+            <div class="settings__label__wrap"><span class="tempel-field-label"><?php esc_html_e('Toegestane rollen', 'tempel-settings'); ?></span><span class="label__desc"><?php esc_html_e('WordPress controleert daarnaast of de gebruiker dit type inhoud mag aanmaken of het bestaande bericht mag bewerken.', 'tempel-settings'); ?></span></div>
             <div class="settings__input__wrap tempel-ai-role-list">
                 <?php foreach (wp_roles()->roles as $role => $details) : ?>
-                    <label><input type="checkbox" name="<?php echo esc_attr(AI_Assistant::SETTINGS_OPTION); ?>[roles][]" value="<?php echo esc_attr($role); ?>" <?php checked(in_array($role, $selected, true)); disabled($role === 'editor'); ?>> <?php echo esc_html(translate_user_role($details['name'])); ?></label>
+                    <label><input type="checkbox" name="<?php echo esc_attr(AI_Assistant::SETTINGS_OPTION); ?>[roles][]" value="<?php echo esc_attr($role); ?>" <?php checked(in_array($role, $selected, true)); ?>> <?php echo esc_html(translate_user_role($details['name'])); ?></label>
                 <?php endforeach; ?>
             </div>
         </div></div>
