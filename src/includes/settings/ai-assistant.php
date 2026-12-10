@@ -800,8 +800,9 @@ final class AI_Assistant
     {
         $roles = (array) ($settings['roles'] ?? array('administrator'));
 
-        // Older settings may still list the previously blocked Editor role.
-        if (($settings['editor_role_enabled'] ?? false) !== true) {
+        if (($settings['editor_role_enabled'] ?? true) === true) {
+            if (!in_array('editor', $roles, true)) $roles[] = 'editor';
+        } else {
             $roles = array_diff($roles, array('editor'));
         }
 

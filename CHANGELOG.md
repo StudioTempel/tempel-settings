@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.21.26
+
+- Redacteuren hebben standaard toegang zodra AI is ingeschakeld op de site. Een opgeslagen uitschakeling blijft gelden.
+
 ## 4.21.25
 
 - Beheerders kunnen de rol Redacteur expliciet toegang geven tot de AI-functies.
